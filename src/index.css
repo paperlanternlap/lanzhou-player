@@ -5,19 +5,6 @@
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
-  --ink: #302821;
-  --muted: #7f7469;
-  --paper: #fffdf9;
-  --paper-soft: #faf6ef;
-  --line: #e5dacb;
-  --line-strong: #d6c5b0;
-  --wine: #843632;
-  --wine-dark: #672824;
-  --wine-soft: #f7e9e6;
-  --gold: #b39458;
-  --green: #587154;
-  --green-soft: #eaf2e6;
-  --shadow: 0 14px 34px rgb(70 45 29 / 8%);
 }
 
 * {
@@ -681,13 +668,13 @@ body,
 }
 
 .status-pill.ready {
-  color: var(--green);
-  background: var(--green-soft);
+  color: var(--status-done);
+  background: var(--status-done-bg);
 }
 
 .status-pill.busy {
-  color: #8a682d;
-  background: #f6ecd5;
+  color: var(--status-wait);
+  background: var(--status-wait-bg);
 }
 
 .follower-copy p {
@@ -1042,47 +1029,53 @@ body,
   align-self: start;
   padding: 3px 6px;
   border-radius: 99px;
-  color: #776d63;
-  background: #eee7dd;
+  color: var(--status-wait);
+  background: var(--status-wait-bg);
   font-size: 8px;
   font-weight: 700;
   white-space: nowrap;
 }
 
-.role-status.approved {
-  color: var(--green);
-  background: var(--green-soft);
+.role-status.pending,
+.role-status.submitted {
+  color: var(--status-wait);
+  background: var(--status-wait-bg);
 }
 
-.role-status.awaiting_roll {
-  color: #704d84;
-  background: #f0e7f5;
+.role-status.revision,
+.role-status.awaiting_roll,
+.role-status.awaiting_player {
+  color: var(--status-action);
+  background: var(--status-action-bg);
+}
+
+.role-status.procuring,
+.role-status.action_pending {
+  color: var(--status-progress);
+  background: var(--status-progress-bg);
 }
 
 .role-status.risk_review {
-  color: #914b4b;
-  background: #f8e5e5;
+  color: var(--status-risk);
+  background: var(--status-risk-bg);
 }
 
-.role-status.procuring {
-  color: #34637c;
-  background: #e3f0f5;
-}
-
+.role-status.approved,
 .role-status.ready,
 .role-status.completed {
-  color: #456f52;
-  background: #e4f1e6;
-}
-
-.role-status.revision {
-  color: #8a671f;
-  background: #fbf0d7;
+  color: var(--status-done);
+  background: var(--status-done-bg);
 }
 
 .role-status.rejected {
-  color: var(--wine);
-  background: var(--wine-soft);
+  color: var(--status-rejected);
+  background: var(--status-rejected-bg);
+}
+
+.role-status.cancelled,
+.role-status.superseded {
+  color: var(--status-closed);
+  background: var(--status-closed-bg);
 }
 
 .role-submission-empty {
@@ -3079,7 +3072,7 @@ body,
   bottom: auto;
   width: 190px;
   height: 175px;
-  background: url("./assets/art/owl-blossom.jpg") 63% 40% / 360px auto no-repeat;
+  background: url("./assets/art/owl-blossom.webp") 63% 40% / 360px auto no-repeat;
   -webkit-mask-image: radial-gradient(ellipse at 68% 48%, #000 18%, rgb(0 0 0 / 86%) 38%, transparent 74%);
   mask-image: radial-gradient(ellipse at 68% 48%, #000 18%, rgb(0 0 0 / 86%) 38%, transparent 74%);
   -webkit-mask-repeat: no-repeat;
@@ -3092,7 +3085,7 @@ body,
   bottom: -120px;
   width: 440px;
   height: 430px;
-  background: url("./assets/art/cherry-blossom.jpg") center / cover no-repeat;
+  background: url("./assets/art/cherry-blossom.webp") center / cover no-repeat;
   opacity: .065;
 }
 
@@ -3101,7 +3094,7 @@ body,
   bottom: -60px;
   width: 300px;
   height: 340px;
-  background: url("./assets/art/pink-hydrangea.jpg") 58% center / cover no-repeat;
+  background: url("./assets/art/pink-hydrangea.webp") 58% center / cover no-repeat;
   opacity: .075;
 }
 
@@ -3110,7 +3103,7 @@ body,
   bottom: -100px;
   width: 360px;
   height: 340px;
-  background: url("./assets/art/camellia-bees.jpg") right bottom / cover no-repeat;
+  background: url("./assets/art/camellia-bees.webp") right bottom / cover no-repeat;
   opacity: .055;
 }
 
@@ -3119,13 +3112,13 @@ body,
   bottom: -160px;
   width: 560px;
   height: 620px;
-  background: url("./assets/art/cherry-blossom.jpg") center / cover no-repeat;
+  background: url("./assets/art/cherry-blossom.webp") center / cover no-repeat;
   opacity: .05;
 }
 
 .login-page::after {
   inset: 0;
-  background: url("./assets/art/camellia-bees.jpg") center / cover no-repeat;
+  background: url("./assets/art/camellia-bees.webp") center / cover no-repeat;
   opacity: .42;
 }
 
@@ -3351,24 +3344,6 @@ body,
 }
 
 /* Editorial palace-book layout: neutral paper, lattice lines, restrained blossom. */
-:root {
-  --ink: #282c2a;
-  --muted: #74756e;
-  --paper: #f3f0e8;
-  --paper-soft: #ebe8df;
-  --line: #d1cdc2;
-  --line-strong: #aaa89e;
-  --wine: #9a473d;
-  --wine-dark: #79362f;
-  --wine-soft: #eee1de;
-  --gold: #a28a59;
-  --green: #50645e;
-  --green-soft: #dfe5e1;
-  --jade-dark: #354d47;
-  --jade: #5f756e;
-  --jade-light: #a9b8b2;
-  --shadow: 0 9px 24px rgb(48 45 39 / 8%);
-}
 
 html,
 body,
@@ -4922,22 +4897,12 @@ body,
 }
 
 /* Lanzhou visual language: aged paper, muted jade, ink and seal red. */
+/* Brand and status colors live in tokens.css (shared with palace-ledger-v2). */
 :root {
-  --ink: #252b28;
-  --muted: #707873;
   --paper: #f2f0e9;
   --paper-soft: #e9ece7;
   --line: #d0d6d1;
   --line-strong: #aeb9b3;
-  --wine: #99483f;
-  --wine-dark: #79362f;
-  --wine-soft: #eee2df;
-  --gold: #9a865f;
-  --green: #596d64;
-  --green-soft: #dce5e0;
-  --jade-dark: #3d5149;
-  --jade: #687d74;
-  --jade-light: #aebdb6;
   --shadow: 0 10px 24px rgb(35 50 44 / 10%);
 }
 
@@ -5085,8 +5050,8 @@ body {
 }
 
 .status-pill.ready {
-  color: #40583f;
-  background: #d9e3ca;
+  color: var(--status-done);
+  background: var(--status-done-bg);
 }
 
 .activity-dot.favor,
@@ -5691,7 +5656,7 @@ body,
   bottom: auto;
   width: 150px;
   height: 160px;
-  background: url("./assets/art/owl-blossom.jpg") 65% 38% / 300px auto no-repeat;
+  background: url("./assets/art/owl-blossom.webp") 65% 38% / 300px auto no-repeat;
   opacity: .13;
 }
 
@@ -5700,7 +5665,7 @@ body,
   bottom: -120px;
   width: 440px;
   height: 430px;
-  background: url("./assets/art/cherry-blossom.jpg") center / cover no-repeat;
+  background: url("./assets/art/cherry-blossom.webp") center / cover no-repeat;
   opacity: .065;
 }
 
@@ -5709,7 +5674,7 @@ body,
   bottom: -60px;
   width: 300px;
   height: 340px;
-  background: url("./assets/art/pink-hydrangea.jpg") 58% center / cover no-repeat;
+  background: url("./assets/art/pink-hydrangea.webp") 58% center / cover no-repeat;
   opacity: .075;
 }
 
@@ -5718,7 +5683,7 @@ body,
   bottom: -100px;
   width: 360px;
   height: 340px;
-  background: url("./assets/art/camellia-bees.jpg") right bottom / cover no-repeat;
+  background: url("./assets/art/camellia-bees.webp") right bottom / cover no-repeat;
   opacity: .055;
 }
 
@@ -5727,13 +5692,13 @@ body,
   bottom: -160px;
   width: 560px;
   height: 620px;
-  background: url("./assets/art/cherry-blossom.jpg") center / cover no-repeat;
+  background: url("./assets/art/cherry-blossom.webp") center / cover no-repeat;
   opacity: .05;
 }
 
 .login-page::after {
   inset: 0;
-  background: url("./assets/art/camellia-bees.jpg") center / cover no-repeat;
+  background: url("./assets/art/camellia-bees.webp") center / cover no-repeat;
   opacity: .42;
 }
 

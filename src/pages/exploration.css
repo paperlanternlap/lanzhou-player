@@ -32,9 +32,9 @@
 .exploration-progress span { flex: 0 0 7px; width: 7px; height: 7px; border-radius: 50%; background: #6d9466; }
 .exploration-progress.failure { color: #875b4a; }
 .exploration-progress.failure span { background: #aa7661; }
-.exploration-status { display: inline-block; padding: 4px 9px; font-size: 12px; border-radius: 6px; background: #f8ecd3; color: #80622e; }
-.exploration-status.completed { background: #eaf2e6; color: #46633d; }
-.exploration-status.cancelled { background: #eee9e2; color: #7d7161; }
+.exploration-status { display: inline-block; padding: 4px 9px; font-size: 12px; border-radius: 6px; background: var(--status-wait-bg); color: var(--status-wait); }
+.exploration-status.completed { background: var(--status-done-bg); color: var(--status-done); }
+.exploration-status.cancelled { background: var(--status-closed-bg); color: var(--status-closed); }
 .exploration-place-list { margin-top: 12px; }
 .exploration-place-list button { display: flex; align-items: center; gap: 9px; width: 100%; text-align: left; border: 0; border-radius: 7px; background: transparent; padding: 10px 4px; color: #514639; }
 .exploration-place-list button[aria-pressed=true] { background: #f4ead4; }
