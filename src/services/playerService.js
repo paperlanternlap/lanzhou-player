@@ -226,12 +226,29 @@ export function createItemUseRequest(characterId, values) {
 }
 
 export function submitRole(characterId, values) {
+  if (values.submissionId) {
+    return supabase.rpc('resubmit_player_rp', {
+      p_character_id: characterId,
+      p_submission_id: values.submissionId,
+      p_role_url: values.roleUrl,
+      p_submission_type: values.submissionType,
+      p_participant_names: values.participantNames || null,
+      p_player_note: values.playerNote || null,
+      p_expected_reviewed_at: values.reviewedAt,
+    })
+  }
   return supabase.rpc('submit_player_rp', {
     p_character_id: characterId,
     p_role_url: values.roleUrl,
     p_submission_type: values.submissionType,
     p_participant_names: values.participantNames || null,
     p_player_note: values.playerNote || null,
+  })
+}
+
+export function acknowledgeRole(characterId, submissionId) {
+  return supabase.rpc('acknowledge_player_rp', {
+    p_character_id: characterId, p_submission_id: submissionId,
   })
 }
 

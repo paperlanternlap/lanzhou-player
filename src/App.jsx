@@ -13,6 +13,7 @@ import DashboardLayout from './layouts/DashboardLayout'
 import Login from './pages/Login'
 import {
   acknowledgeAcquisition,
+  acknowledgeRole,
   attemptNpcPurchase,
   createItemUseRequest,
   exchangeFavor,
@@ -38,7 +39,9 @@ const FavorExchangeModal = lazy(() => import('./components/FavorExchangeModal'))
 const Exploration = lazy(() => import('./pages/Exploration'))
 const ItemDetailModal = lazy(() => import('./components/ItemDetailModal'))
 const ItemTransferModal = lazy(() => import('./components/ItemTransferModal'))
+const DiscardItemModal = lazy(() => import('./components/DiscardItemModal'))
 const NpcPurchaseRollModal = lazy(() => import('./components/NpcPurchaseRollModal'))
+const SealDecree = lazy(() => import('./components/SealDecree'))
 const ShopDialog = lazy(() => import('./components/ShopDialog'))
 
 function App() {
@@ -59,9 +62,16 @@ function App() {
   const [characterChoices, setCharacterChoices] = useState([])
   const [selectedItem, setSelectedItem] = useState(null)
   const [transferItem, setTransferItem] = useState(null)
+  const [discardItem, setDiscardItem] = useState(null)
   const [mapFollowerId, setMapFollowerId] = useState(null)
   const [npcPurchaseItem, setNpcPurchaseItem] = useState(null)
   const [shopLoading, setShopLoading] = useState(false)
+  // Dev only: open http://localhost:5173/?preview=promotion to see the decree without promoting anyone.
+  const [promotionDecree, setPromotionDecree] = useState(() => (
+    import.meta.env.DEV && new URLSearchParams(window.location.search).get('preview') === 'promotion'
+      ? { from: 'เจี๋ยอวี้', to: 'จิ่วผิน', favorRequired: 40 }
+      : null
+  ))
   const shopDataLoaded = useRef(false)
   const shopRequestInFlight = useRef(false)
   const characterChoicesLoaded = useRef(false)
@@ -373,16 +383,23 @@ function App() {
     }
 
     setSubmittingRole(true)
-    const { error } = await submitRole(characterId, values)
-    setSubmittingRole(false)
+    let error
+    try {
+      const result = await submitRole(characterId, values)
+      error = result.error
+    } catch {
+      error = { message: 'Connection failed' }
+    } finally { setSubmittingRole(false) }
 
     if (error) {
       return {
         ok: false,
         message: error.code === '23505' || error.message?.includes('duplicate')
           ? 'ลิงก์นี้ถูกส่งเข้าคิวตรวจแล้ว'
-          : error.message?.includes('submit_player_rp')
-            ? 'ยังไม่ได้รัน migration สำหรับระบบส่งผลงาน'
+          : error.message?.includes('reload')
+            ? 'รายการนี้มีการเปลี่ยนแปลงแล้ว กรุณารีเฟรชหน้าเว็บก่อนส่งอีกครั้ง'
+          : error.code === 'PGRST202'
+            ? 'ระบบส่งผลงานยังติดตั้งไม่ครบ กรุณาแจ้งสต๊าฟ'
             : 'ส่งผลงานไม่สำเร็จ กรุณาลองอีกครั้ง',
       }
     }
@@ -414,7 +431,11 @@ function App() {
       )
       return
     }
-    alert(`เลื่อนขั้นเป็น ${character.next_position} สำเร็จ`)
+    setPromotionDecree({
+      from: character.position,
+      to: character.next_position,
+      favorRequired: character.favor_required,
+    })
     await Promise.all([loadCharacter(), loadActivities()])
   }
 
@@ -468,6 +489,12 @@ function App() {
               submissions={roleSubmissions}
               loading={submittingRole}
               onSubmit={handleSubmitRole}
+              onAcknowledge={async (submissionId) => {
+                const { error } = await acknowledgeRole(characterId, submissionId)
+                if (error) return { ok: false, message: 'รับทราบไม่สำเร็จ กรุณาลองใหม่หรือติดต่อสต๊าฟ' }
+                await loadRoleSubmissions()
+                return { ok: true }
+              }}
             />
             <AcquisitionStatusCard
               requests={acquisitionRequests}
@@ -479,6 +506,22 @@ function App() {
       />
 
       <Suspense fallback={null}>
+      {promotionDecree && (
+        <SealDecree
+          glyph="陞"
+          eyebrow="พระราชโองการ"
+          title="ได้รับพระราชโองการเลื่อนขั้น"
+          actionLabel="รับพระราชโองการ"
+          onClose={() => setPromotionDecree(null)}
+        >
+          <div className="decree-route">
+            <span>{promotionDecree.from}</span>
+            <b aria-label="เป็น">→</b>
+            <strong>{promotionDecree.to}</strong>
+          </div>
+          <p>ผ่านเกณฑ์ {Number(promotionDecree.favorRequired || 0).toLocaleString('th-TH')} โปรดปราน</p>
+        </SealDecree>
+      )}
       {showFavorExchange && (
         <FavorExchangeModal
           character={character}
@@ -507,6 +550,10 @@ function App() {
           currentCharacterId={characterId}
           onClose={() => setSelectedItem(null)}
           onSubmit={handleRequestItem}
+          onDiscard={() => {
+            setDiscardItem(selectedItem)
+            setSelectedItem(null)
+          }}
           onTransfer={() => {
             setTransferItem(selectedItem)
             setSelectedItem(null)
@@ -534,6 +581,16 @@ function App() {
             alert('ส่งไอเท็มเรียบร้อยแล้ว')
           }}
         />
+      )}
+
+      {discardItem && (
+        <DiscardItemModal item={discardItem} characterId={characterId}
+          onClose={() => setDiscardItem(null)}
+          onDiscarded={async () => {
+            setDiscardItem(null)
+            await Promise.all([loadInventory(), loadActivities()])
+            alert('ทิ้งไอเท็มเรียบร้อยแล้ว')
+          }} />
       )}
 
       </Suspense>

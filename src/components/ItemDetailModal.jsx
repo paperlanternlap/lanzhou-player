@@ -26,6 +26,7 @@ export default function ItemDetailModal({
   onClose,
   onSubmit,
   onTransfer,
+  onDiscard,
 }) {
   const [showForm, setShowForm] = useState(false)
   const [requestType, setRequestType] = useState(
@@ -156,6 +157,10 @@ export default function ItemDetailModal({
               onClick={onTransfer}
             >
               {item.transferable === false ? 'ไอเท็มนี้ห้ามโอน' : 'ส่งให้ผู้เล่น'}
+            </button>
+            <button className="secondary-button discard-button" type="button"
+              disabled={!(item.inventory_id ?? item.id)} onClick={onDiscard}>
+              ทิ้งของ
             </button>
           </div>
         ) : (

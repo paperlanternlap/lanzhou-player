@@ -1,3 +1,5 @@
+import CharacterConditions from './CharacterConditions'
+
 export default function ProfileCard({ character }) {
   return (
     <section className="panel profile-card">
@@ -16,6 +18,7 @@ export default function ProfileCard({ character }) {
             <span>{character.position || 'ยังไม่มีตำแหน่ง'}</span>
             <span>ตำหนัก {character.palace || 'ยังไม่ระบุ'}</span>
           </div>
+          <CharacterConditions key={character.id} characterId={character.id} />
         </div>
       </div>
     </section>

@@ -29,10 +29,11 @@ function formatDate(value) {
 export default function RoleSubmissionCard({
   submissions = [],
   onSubmit,
+  onAcknowledge,
   loading = false,
 }) {
   const visibleSubmissions = submissions.filter(
-    (submission) => submission.status !== 'approved',
+    (submission) => !['approved', 'superseded'].includes(submission.status),
   )
   const [open, setOpen] = useState(false)
   const [roleUrl, setRoleUrl] = useState('')
@@ -40,6 +41,33 @@ export default function RoleSubmissionCard({
   const [participantNames, setParticipantNames] = useState('')
   const [playerNote, setPlayerNote] = useState('')
   const [error, setError] = useState('')
+  const [editing, setEditing] = useState(null)
+  const [page, setPage] = useState(0)
+  const [acknowledging, setAcknowledging] = useState(null)
+  const [listError, setListError] = useState('')
+  const totalPages = Math.max(1, Math.ceil(visibleSubmissions.length / 3))
+  const safePage = Math.min(page, totalPages - 1)
+
+  function openSubmission(submission = null) {
+    setEditing(submission)
+    setRoleUrl(submission?.role_url || '')
+    setSubmissionType(submission?.submission_type || 'โรลเพลย์')
+    setParticipantNames(submission?.participant_names || '')
+    setPlayerNote(submission?.player_note || '')
+    setError('')
+    setOpen(true)
+  }
+
+  async function acknowledge(submissionId) {
+    if (acknowledging) return
+    setAcknowledging(submissionId)
+    setListError('')
+    try {
+      const result = await onAcknowledge(submissionId)
+      if (!result.ok) setListError(result.message)
+    } catch { setListError('เชื่อมต่อไม่ได้ กรุณาลองใหม่') }
+    finally { setAcknowledging(null) }
+  }
 
   async function handleSubmit(event) {
     event.preventDefault()
@@ -54,6 +82,8 @@ export default function RoleSubmissionCard({
     }
 
     const result = await onSubmit({
+      submissionId: editing?.id,
+      reviewedAt: editing?.reviewed_at,
       roleUrl: roleUrl.trim(),
       submissionType,
       participantNames: participantNames.trim(),
@@ -85,14 +115,14 @@ export default function RoleSubmissionCard({
           <button
             type="button"
             className="primary-button compact-button"
-            onClick={() => setOpen(true)}
+            onClick={() => openSubmission()}
           >
             + ส่งผลงาน
           </button>
         </div>
 
         <div className="role-submission-list">
-          {visibleSubmissions.length ? visibleSubmissions.slice(0, 3).map((submission) => (
+          {visibleSubmissions.length ? visibleSubmissions.slice(safePage * 3, safePage * 3 + 3).map((submission) => (
             <article className="role-submission-row" key={submission.id}>
               <div>
                 <a href={submission.role_url} target="_blank" rel="noreferrer">
@@ -100,13 +130,26 @@ export default function RoleSubmissionCard({
                 </a>
                 <time>{formatDate(submission.submitted_at)}</time>
               </div>
-              <span className={`role-status ${submission.status}`}>
+              {submission.status === 'revision' ? (
+                <button type="button" className="primary-button role-revision-action" disabled={loading}
+                  onClick={() => openSubmission(submission)}>แก้ไขและส่งใหม่</button>
+              ) : <span className={`role-status ${submission.status}`}>
                 {statusLabels[submission.status] || submission.status}
-              </span>
+              </span>}
               {submission.staff_note && <p>{submission.staff_note}</p>}
+              {submission.status === 'rejected' && (
+                <button type="button" className="role-row-action" disabled={acknowledging !== null}
+                  onClick={() => acknowledge(submission.id)}>{acknowledging === submission.id ? 'กำลังบันทึก…' : 'รับทราบ'}</button>
+              )}
             </article>
           )) : null}
         </div>
+        {listError && <p className="form-error" role="alert">{listError}</p>}
+        {totalPages > 1 && <nav className="pagination" aria-label="หน้าผลงานของฉัน">
+          <button type="button" aria-label="หน้าก่อนหน้า" disabled={safePage === 0} onClick={() => setPage(safePage - 1)}>‹</button>
+          <span>{safePage + 1} / {totalPages}</span>
+          <button type="button" aria-label="หน้าถัดไป" disabled={safePage === totalPages - 1} onClick={() => setPage(safePage + 1)}>›</button>
+        </nav>}
       </section>
 
       {open && (
@@ -128,10 +171,11 @@ export default function RoleSubmissionCard({
               ×
             </button>
             <span className="eyebrow">ส่งงานให้สต๊าฟตรวจ</span>
-            <h2 id="role-submission-title">ส่งผลงานให้ตรวจ</h2>
+            <h2 id="role-submission-title">{editing ? 'แก้ไขและส่งใหม่' : 'ส่งผลงานให้ตรวจ'}</h2>
             <p className="dialog-intro">
-              แนบลิงก์ผลงานหรือหลักฐานหนึ่งครั้งต่อหนึ่งรายการ เมื่อสต๊าฟตรวจแล้วผลและคะแนนจะขึ้นที่หน้านี้
+              {editing ? 'แก้ข้อมูลแล้วส่งกลับเข้าคิวตรวจในรายการเดิม' : 'แนบลิงก์ผลงานหรือหลักฐาน เมื่อสต๊าฟตรวจแล้วผลและคะแนนจะแสดงในบัญชีตัวละคร'}
             </p>
+            {editing?.staff_note && <p className="role-revision-note">สิ่งที่ต้องแก้ไข: {editing.staff_note}</p>}
 
             <form onSubmit={handleSubmit} className="role-submission-form">
               <label>
@@ -141,6 +185,7 @@ export default function RoleSubmissionCard({
                     value={submissionType}
                     onChange={(event) => setSubmissionType(event.target.value)}
                   >
+                    {!submissionTypes.includes(submissionType) && <option value={submissionType}>{submissionType}</option>}
                     {submissionTypes.map((type) => <option key={type}>{type}</option>)}
                   </select>
                 </span>
@@ -183,7 +228,7 @@ export default function RoleSubmissionCard({
                   ยกเลิก
                 </button>
                 <button type="submit" className="primary-button" disabled={loading}>
-                  {loading ? 'กำลังส่ง...' : 'ส่งเข้าคิวตรวจ'}
+                  {loading ? 'กำลังส่ง...' : editing ? 'ส่งงานที่แก้ไขแล้ว' : 'ส่งเข้าคิวตรวจ'}
                 </button>
               </div>
             </form>
