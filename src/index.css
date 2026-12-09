@@ -233,7 +233,7 @@ body,
   border-radius: 99px;
   color: var(--wine);
   background: var(--wine-soft);
-  font-size: 9px;
+  font-size: var(--status-font-size);
   font-weight: 700;
   text-align: center;
 }
@@ -4285,7 +4285,7 @@ body,
 }
 
 .status-pill {
-  font-size: 10px;
+  font-size: var(--status-font-size);
 }
 
 .follower-copy p {
@@ -4349,9 +4349,13 @@ body,
 .role-submission-row time,
 .role-submission-row small,
 .role-submission-row p,
-.role-status,
 .role-submission-empty {
   font-size: 11px;
+  line-height: 1.5;
+}
+
+.role-status {
+  font-size: var(--status-font-size);
   line-height: 1.5;
 }
 
