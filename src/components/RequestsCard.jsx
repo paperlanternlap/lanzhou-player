@@ -25,6 +25,12 @@ const useStatus = {
   rejected: ['ไม่อนุมัติ', 'back'],
 }
 
+const useRollStatus = {
+  success: ['ทอยสำเร็จ', 'ok'],
+  failure: ['ทอยพลาด', 'back'],
+  critical_failure: ['พลาดร้ายแรง', 'back'],
+}
+
 function formatDate(value) {
   if (!value) return ''
   return new Intl.DateTimeFormat('th-TH', { day: 'numeric', month: 'short' }).format(new Date(value))
@@ -37,6 +43,7 @@ export default function RequestsCard({
   onEditRole,
   onAcknowledgeRole,
   onAcknowledgeAcquisition,
+  onRollUse,
 }) {
   const entries = [
     ...roleSubmissions.filter((item) => roleStatus[item.status]).map((item) => ({
@@ -52,9 +59,15 @@ export default function RequestsCard({
     ...itemUses.map((item) => ({
       key: `use-${item.id}`,
       title: `ขอใช้ · ${item.item_name}${item.quantity > 1 ? ` ×${item.quantity}` : ''}`,
-      status: useStatus[item.status] || [item.status, 'wait'],
-      note: item.staff_note,
+      status: item.use_roll_result
+        ? useRollStatus[item.use_roll_result]
+        : item.use_roll_percent ? ['รอท่านทอย', 'back'] : useStatus[item.status] || [item.status, 'wait'],
+      note: item.use_roll != null
+        ? `ทอยได้ ${item.use_roll} (ต้องมากกว่า ${100 - item.use_roll_percent})${item.staff_note ? ` · ทีมงาน: ${item.staff_note}` : ''}`
+        : item.staff_note,
       date: item.updated_at || item.submitted_at,
+      action: item.use_roll_percent && item.use_roll == null
+        ? { label: `ทอย · โอกาส ${item.use_roll_percent}%`, tone: 'red', run: () => onRollUse?.(item) } : null,
     })),
     ...acquisitions.filter((item) => item.status !== 'completed').map((item) => ({
       key: `buy-${item.id}`,

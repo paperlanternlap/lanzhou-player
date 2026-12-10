@@ -2,30 +2,27 @@ import { useState } from 'react'
 
 const outcomeLabels = {
   critical_success: 'สำเร็จอย่างงดงาม',
-  success: 'เจรจาสำเร็จ',
-  failure: 'การเจรจาไม่สำเร็จ',
-  critical_failure: 'ผิดพลาดร้ายแรง',
+  success: 'ของมาถึงมือเงียบ ๆ',
+  failure: 'ได้ของ แต่มีคนเห็น',
+  critical_failure: 'ของถูกยึดระหว่างทาง',
 }
 
 function formatNumber(value) {
   return Number(value || 0).toLocaleString('th-TH')
 }
 
-function getRiskRule(riskLevel) {
-  const risk = Number(riskLevel || 1)
-  if (risk <= 2) return { mode: 'opposed', label: 'อีกฝ่ายเสี่ยงทายเอง · ท่านเสี่ยงทายเอง' }
-  if (risk === 3) return { mode: 'target', target: 50, label: 'ต้องมากกว่า 50' }
-  if (risk === 4) return { mode: 'target', target: 65, label: 'ต้องมากกว่า 65' }
-  return { mode: 'target', target: 80, label: 'ต้องมากกว่า 80' }
+function getRiskRule(item) {
+  const percent = Number(item.acquisition_success_percent ?? item.success_percent ?? 70)
+  const target = 100 - percent
+  return { mode: 'target', target, label: `โอกาสผ่าน ${percent}% · ต้องมากกว่า ${target}` }
 }
 
 export default function NpcPurchaseRollModal({ item, rp, onClose, onAttempt }) {
   const [submitting, setSubmitting] = useState(false)
   const [result, setResult] = useState(null)
   const [error, setError] = useState('')
-  const [confirmed, setConfirmed] = useState(false)
   const canAfford = Number(rp || 0) >= Number(item.cost || 0)
-  const riskRule = getRiskRule(item.acquisition_risk_level)
+  const riskRule = getRiskRule(item)
 
   async function attempt() {
     setSubmitting(true)
@@ -39,7 +36,7 @@ export default function NpcPurchaseRollModal({ item, rp, onClose, onAttempt }) {
     setResult(response.data)
   }
 
-  const succeeded = ['success', 'critical_success'].includes(result?.resolution_outcome)
+  const succeeded = ['success', 'critical_success', 'failure'].includes(result?.resolution_outcome)
 
   return (
     <div className="modal-backdrop npc-roll-backdrop" onMouseDown={() => !submitting && onClose()}>
@@ -56,49 +53,39 @@ export default function NpcPurchaseRollModal({ item, rp, onClose, onAttempt }) {
 
         {!result ? (
           <>
-            <p className="npc-roll-description">{item.description}</p>
-            <div className="npc-roll-terms">
-              <div><span>สิ่งแลกเปลี่ยน</span><strong>{formatNumber(item.cost)} RP</strong></div>
-              <div><span>ความเสี่ยง</span><strong>{item.acquisition_risk_level || 1}/5</strong></div>
-              <div><span>การตัดสินผล</span><strong>{item.acquisition_requires_roll ? riskRule.label : 'ไม่ต้องทอย'}</strong></div>
+            <p className="nr-desc">{item.description}</p>
+            <div className="nr-chips">
+              <span><small>ราคา</small><b>{formatNumber(item.cost)} RP</b></span>
+              <span><small>โอกาสผ่าน</small><b>{item.acquisition_requires_roll ? `${100 - riskRule.target}%` : 'ไม่ต้องทอย'}</b></span>
+              <span><small>ความเสี่ยง</small><b>{item.acquisition_risk_level || 1}/5</b></span>
             </div>
-            {item.acquisition_risk_summary && (
-              <p className="npc-roll-warning">{item.acquisition_risk_summary}</p>
+            {item.acquisition_requires_roll ? (
+              <>
+                <p className="nr-lead">ผู้ขายตกลงแล้ว ที่ต้องทอยคือการลักลอบของเข้าวัง · ทอย d100 ต้องได้มากกว่า {riskRule.target}</p>
+                <ul className="nr-outcomes">
+                  <li className="is-ok"><b>ผ่าน</b><span>ได้ของ ไม่มีใครรู้</span></li>
+                  <li className="is-warn"><b>ไม่ผ่าน</b><span>ได้ของ แต่เกิดข่าวลือว่ามีของต้องห้ามเข้าวัง (ไม่ระบุชื่อ)</span></li>
+                  <li className="is-bad"><b>1–5</b><span>ยามยึดของ ยิ่งสนิทกับผู้ขาย ผู้ขายยิ่งช่วยปิดเรื่องให้</span></li>
+                </ul>
+              </>
+            ) : (
+              <p className="nr-lead">ไม่ต้องทอย เมื่อยืนยันแล้วอีกฝ่ายจะเริ่มจัดหาให้</p>
             )}
-            <p className="npc-roll-rule">
-              {item.acquisition_requires_roll
-                ? <>
-                    {riskRule.mode === 'opposed'
-                      ? 'ทั้งสองฝ่ายทอย d100 ท่านต้องได้แต้มสูงกว่าจึงสำเร็จ หากเสมอกันถือว่าไม่ผ่าน'
-                      : `ท่านต้องกด “เสี่ยงทาย” และต้องได้แต้มสูงกว่า ${riskRule.target}`}
-                    <br />ผล 1–5 คือผิดพลาดร้ายแรง ส่วน 96–100 คือสำเร็จอย่างงดงามเมื่อผ่านเงื่อนไขข้างต้น
-                  </>
-                : 'สิ่งของนี้ไม่ต้องเสี่ยงทาย เมื่อยืนยันแล้วอีกฝ่ายจะเริ่มจัดหาให้'}
-            </p>
-            <label className="npc-roll-confirm">
-              <input
-                type="checkbox"
-                checked={confirmed}
-                onChange={(event) => setConfirmed(event.target.checked)}
-              />
-              <span>
-                ยืนยันใช้ {formatNumber(item.cost)} RP เพื่อเจรจา
-                {item.acquisition_requires_roll && ' RP จะถูกหักแม้ผลไม่ผ่าน'}
-              </span>
-            </label>
+            {item.acquisition_risk_summary && <p className="nr-risk">{item.acquisition_risk_summary}</p>}
             {error && <p className="npc-roll-error">{error}</p>}
             <button
-              className="primary-button npc-roll-action"
+              className="pv-btn main nr-go"
               type="button"
-              disabled={submitting || !canAfford || !confirmed}
+              disabled={submitting || !canAfford}
               onClick={attempt}
             >
               {submitting
                 ? 'กำลังเสี่ยงทาย…'
                 : !canAfford
                   ? 'RP ไม่เพียงพอ'
-                  : item.acquisition_requires_roll ? 'เสี่ยงทาย d100' : 'เริ่มการเจรจา'}
+                  : item.acquisition_requires_roll ? `ทอย d100 · ใช้ ${formatNumber(item.cost)} RP` : `ยืนยัน · ใช้ ${formatNumber(item.cost)} RP`}
             </button>
+            {item.acquisition_requires_roll && <p className="nr-note">หัก RP ทันที แม้ผลไม่ผ่าน</p>}
           </>
         ) : (
           <div className={`npc-roll-result ${succeeded ? 'success' : 'failure'}`}>
@@ -129,10 +116,12 @@ export default function NpcPurchaseRollModal({ item, rp, onClose, onAttempt }) {
             )}
             <h3>{result.resolution_outcome ? outcomeLabels[result.resolution_outcome] : 'รับคำขอแล้ว'}</h3>
             <p>
-              {succeeded
+              {succeeded && result.resolution_outcome !== 'failure'
                 ? `หัก ${formatNumber(result.charged_amount)} RP แล้ว อีกฝ่ายกำลังจัดหา ${item.name}`
-                : result.resolution_outcome
-                  ? `หัก ${formatNumber(result.charged_amount)} RP แล้ว โปรดรอทีมงานแจ้งผล`
+                : result.resolution_outcome === 'failure'
+                  ? `หัก ${formatNumber(result.charged_amount)} RP แล้ว ของกำลังมาถึง แต่มีข่าวลือแพร่ออกไป`
+                  : result.resolution_outcome
+                  ? `ของถูกยึด · ${result.smuggling_note || 'โปรดรอทีมงานแจ้งผล'}`
                   : `ส่งคำขอเจรจาซื้อ ${item.name} แล้ว`}
             </p>
             <button className="primary-button npc-roll-action" type="button" onClick={onClose}>รับทราบ</button>

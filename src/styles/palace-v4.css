@@ -501,7 +501,7 @@ button.palace-promo.is-ready:hover { background: linear-gradient(180deg, #eaf6f0
 .sp-dialog:not(.ct-dialog) .sp-tool { min-height: 104px; align-content: start; }
 .sp-dialog:not(.ct-dialog) .sp-list { flex: none; height: min(564px, calc(100vh - 420px)); min-height: 0; overflow-y: auto; }
 /* แบ่งหน้าแบบไม่วูบ: เมื่อมีหลายหน้า ความสูงคงที่เท่าหน้าเต็ม */
-.pv-page-body.inv-page { min-height: calc(5 * 104px); }
+.inv-item.is-filler { visibility: hidden; }
 .pv-page-body.fl-page { min-height: calc(5 * 96px + 34px); }
 .pv-page-body.rq-page { min-height: calc(4 * 92px); }
 /* มือถือ (iPhone Pro Max ~430px): โรงเบิก/ลอบติดต่อ */
@@ -524,3 +524,96 @@ button.palace-promo.is-ready:hover { background: linear-gradient(180deg, #eaf6f0
   .sp-g { width: 32px; height: 32px; font-size: 15px; }
   .sp-pages { padding: 8px; }
 }
+
+/* ===== ประกาศเลื่อนขั้น: ธีมเขียว (คงอนิเมชันตราประทับเดิม) ===== */
+.modal-backdrop .dialog.seal-decree {
+  width: min(360px, calc(100vw - 32px)); padding: 28px 22px 20px; border: 0; border-radius: 18px;
+  background: #fff; background-image: none; box-shadow: 0 20px 50px -12px rgba(20, 60, 45, .35);
+  font-family: "Anuphan", "Noto Sans Thai", sans-serif; color: #1d2320; text-align: center;
+}
+.modal-backdrop .dialog.seal-decree::before, .modal-backdrop .dialog.seal-decree::after { display: none; }
+.modal-backdrop .dialog.seal-decree .seal-stamp { --seal-size: 56px; margin: 0 auto 14px; }
+.modal-backdrop .dialog.seal-decree .eyebrow { font-family: inherit; font-size: 12px; font-weight: 600; letter-spacing: 0; color: #3f9b7f; }
+.modal-backdrop .dialog.seal-decree h2 { font-family: inherit; font-size: 18px; font-weight: 700; margin: 2px 0 14px; color: #1d2320; }
+.modal-backdrop .dialog.seal-decree .seal-decree__body, .modal-backdrop .dialog.seal-decree .seal-decree__body p { font-family: inherit; font-size: 13px; color: #6b736f; }
+.modal-backdrop .dialog.seal-decree .decree-route { gap: 10px; }
+.modal-backdrop .dialog.seal-decree .decree-route b,
+.modal-backdrop .dialog.seal-decree .decree-route strong { font-family: inherit; font-size: 14px; font-weight: 600; border-radius: 10px; padding: 6px 12px; box-shadow: none; }
+.modal-backdrop .dialog.seal-decree .decree-route b { background: #f1f2ef; color: #6b736f; border: 0; }
+.modal-backdrop .dialog.seal-decree .decree-route strong { background: #3f9b7f; color: #fff; border: 0; }
+.modal-backdrop .dialog.seal-decree .decree-route span { color: #a3aaa6; }
+.modal-backdrop .dialog.seal-decree .seal-decree__action {
+  width: 100%; min-height: 40px; margin-top: 18px; border: 0; border-radius: 10px;
+  background: #3f9b7f; color: #fff; font-family: inherit; font-size: 14px; font-weight: 600; box-shadow: none;
+}
+.modal-backdrop .dialog.seal-decree .seal-decree__action:hover { background: #2a7a62; }
+.palace-promo.is-max { display: flex; flex-direction: column; justify-content: center; gap: 2px; background: #fff; border: 1px solid #dcebe4; cursor: default; }
+.palace-promo.is-max small { font-size: 11.5px; color: #3f9b7f; font-weight: 600; }
+.palace-promo.is-max b { font-size: 17px; font-weight: 700; color: #1d2320; line-height: 1.3; }
+.palace-promo.is-max span { font-size: 12px; color: #a3aaa6; }
+
+/* ---- ระดับความร้ายแรง + กล่องแจ้งเป้าหมาย ---- */
+.pv-sev { display: inline-block; margin-left: 6px; padding: 1px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; background: #eef4f1; color: #3f9b7f; vertical-align: 1px; }
+.pv-sev.is-1 { background: #eef4f1; color: #3f9b7f; }
+.pv-sev.is-2 { background: #fdf3e3; color: #b7791f; }
+.pv-sev.is-3 { background: #fdecec; color: #c0392b; }
+.tn { padding: 12px 0; border-bottom: 1px solid #edf1ef; }
+.tn:last-child { border-bottom: 0; }
+.tn-t { display: flex; align-items: center; gap: 8px; }
+.tn-t .pv-sev { margin-left: 0; }
+.tn-t small { color: #7a8a84; font-size: 12px; }
+.tn-n { margin: 6px 0; font-size: 14px; line-height: 1.6; }
+.tn-q { margin: 8px 0 6px; font-size: 12px; color: #5f6f69; }
+.tn-opts { display: grid; gap: 6px; }
+.tn-opts button { text-align: left; padding: 8px 12px; border: 1px solid #dde6e2; border-radius: 10px; background: #fff; font: inherit; font-size: 13px; cursor: pointer; }
+.tn-opts button.is-on { border-color: #3f9b7f; background: #eef7f3; color: #2d7a63; font-weight: 600; }
+.tn-f { display: flex; justify-content: flex-end; margin-top: 8px; }
+
+/* ---- หน้าต่างลักลอบซื้อ (ทอยตอนซื้อ) ---- */
+.npc-roll-dialog.pv-legacy { max-width: 460px; }
+.npc-roll-dialog .nr-desc { margin: 4px 0 14px; color: #4a5a54; font-size: 14px; line-height: 1.6; background: none; padding: 0; }
+.npc-roll-dialog .nr-chips { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; background: none; }
+.npc-roll-dialog .nr-chips span { display: grid; gap: 2px; padding: 10px 12px; border-radius: 12px; background: #f3f7f5; }
+.npc-roll-dialog .nr-chips small { font-size: 11px; color: #7a8a84; }
+.npc-roll-dialog .nr-chips b { font-size: 15px; color: #1f2d28; }
+.npc-roll-dialog .nr-lead { margin: 0 0 8px; font-size: 13px; color: #4a5a54; }
+.npc-roll-dialog .nr-outcomes { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 6px; }
+.npc-roll-dialog .nr-outcomes li { display: grid; grid-template-columns: 58px 1fr; gap: 8px; align-items: baseline; padding: 8px 12px; border-radius: 10px; font-size: 13px; line-height: 1.5; }
+.npc-roll-dialog .nr-outcomes b { font-size: 12px; }
+.npc-roll-dialog .nr-outcomes .is-ok { background: #eef7f3; } .npc-roll-dialog .nr-outcomes .is-ok b { color: #2d7a63; }
+.npc-roll-dialog .nr-outcomes .is-warn { background: #fdf6e8; } .npc-roll-dialog .nr-outcomes .is-warn b { color: #b7791f; }
+.npc-roll-dialog .nr-outcomes .is-bad { background: #fdeeee; } .npc-roll-dialog .nr-outcomes .is-bad b { color: #c0392b; }
+.npc-roll-dialog .nr-risk { margin: 0 0 14px; font-size: 12px; color: #c0392b; }
+.npc-roll-dialog .nr-go { width: 100%; }
+.npc-roll-dialog .nr-note { margin: 8px 0 0; text-align: center; font-size: 12px; color: #8a9a94; }
+.tn-bands { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; font-size: 13px; }
+.tn-bands li { display: grid; grid-template-columns: 56px 1fr; gap: 8px; padding: 6px 10px; border-radius: 8px; background: #f6f8f7; }
+.tn-bands b { font-size: 12px; color: #7a8a84; }
+.tn-roll { display: flex; gap: 12px; align-items: center; padding: 10px 12px; border-radius: 12px; background: #f3f7f5; }
+.tn-roll p { margin: 0; font-size: 13px; }
+.tn-roll small { font-size: 12px; color: #7a8a84; }
+.tn-die { min-width: 48px; height: 48px; display: grid; place-items: center; border-radius: 12px; background: #3f9b7f; color: #fff; font-size: 20px; }
+.tn-res { font-weight: 600; color: #1f2d28; }
+.pv-give__note { margin: 8px 0 0; font-size: 12px; color: #b7791f; line-height: 1.5; }
+.pv-rules { margin: 2px 0 4px; border-radius: 10px; background: #fdf6e8; font-size: 13px; }
+.pv-rules summary { list-style: none; cursor: pointer; padding: 8px 12px; color: #8a5a12; display: flex; justify-content: space-between; gap: 8px; }
+.pv-rules summary::-webkit-details-marker { display: none; }
+.pv-rules summary span { flex: none; font-size: 12px; text-decoration: underline; }
+.pv-rules[open] summary span { visibility: hidden; }
+.pv-rules ul { margin: 0; padding: 0 12px 10px 28px; color: #5f4a24; line-height: 1.6; }
+.pv-rules li b { margin-right: 4px; color: #6b4a10; }
+.pv-rules__counters { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 3px; }
+.pv-rules__counters li { display: grid; grid-template-columns: 118px 1fr; gap: 6px; }
+.pv-rules__counters i { font-style: normal; font-size: 12px; font-weight: 600; color: #8a5a12; }
+.pv-rules__note { display: block; margin-top: 4px; font-size: 12px; color: #8a7a5a; }
+.tn { padding: 14px 16px; }
+.tn-bands li { grid-template-columns: 60px 1fr; align-items: baseline; }
+.tn-help { margin: 8px 0 0; font-size: 12px; line-height: 1.6; color: #7a8a84; }
+.tn-fate { width: 100%; }
+.tn-fate p { margin: 0 0 8px; font-size: 13px; color: #c0392b; font-weight: 600; }
+.tn-fate div { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
+.pv-btn.danger { background: #c0392b; color: #fff; }
+
+/* ก่อไฟ */
+.pv-arson__rules { margin: 4px 0 0; padding: 12px 14px 12px 30px; border-radius: 12px; background: #f6f7f4; display: grid; gap: 6px; font-size: 13.5px; color: #4d5652; }
+.pv-arson__rules b { color: #2a3330; }

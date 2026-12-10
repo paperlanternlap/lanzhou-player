@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { toast } from '../utils/toast'
 import {
   searchTransferRecipients,
   transferCharacterItem,
@@ -48,7 +49,7 @@ export default function ItemTransferModal({
 
     setSubmitting(true)
     setError('')
-    const { error: transferError } = await transferCharacterItem({
+    const { data: transferResult, error: transferError } = await transferCharacterItem({
       senderId: currentCharacterId,
       recipientId: selected.id,
       itemId: item.item_id,
@@ -67,6 +68,8 @@ export default function ItemTransferModal({
       return
     }
 
+    if (transferResult?.rumor) toast(`มอบแล้ว แต่มีคนเห็น (ทอยได้ ${transferResult.roll}) · ข่าวลือ: ${transferResult.rumor}`)
+    else if (transferResult?.roll) toast(`มอบแล้ว ไม่มีใครเห็น (ทอยได้ ${transferResult.roll})`)
     await onTransferred?.()
   }
 
@@ -119,6 +122,7 @@ export default function ItemTransferModal({
             </div>
           )}
 
+          {item.use_category === 'secret' && <p className="pv-give__note">ของลับ: ถ้าผู้รับอยู่ต่างตำหนัก ต้องทอยว่ามีคนเห็นไหม (รอด 60%) ไม่รอดจะเกิดข่าวลือว่ามีการส่งของให้กัน</p>}
           {error && <p className="form-error" role="alert">{error}</p>}
 
           <div className="form-actions">

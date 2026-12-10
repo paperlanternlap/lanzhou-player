@@ -5,6 +5,7 @@ import FollowerCard from './components/FollowerCard'
 import InventoryCard from './components/InventoryCard'
 import PalaceHero from './components/PalaceHero'
 import RequestsCard from './components/RequestsCard'
+import TargetNoticeCard from './components/TargetNoticeCard'
 import RoleSubmissionCard from './components/RoleSubmissionCard'
 import { useAuth } from './hooks/useAuth'
 import { getExplorationHistory } from './services/explorationService'
@@ -21,6 +22,14 @@ import {
   getCharacterChoices,
   getItemCatalog,
   getItemUseRequests,
+  getTargetNotices,
+  getGuardToday,
+  applySilverNeedle,
+  rollTargetDefense,
+  rollItemUse,
+  choosePlayerFate,
+  answerTargetNotice,
+  setItemUseAccess,
   getPlayerActivities,
   getPlayerCharacter,
   getPlayerFollowers,
@@ -43,6 +52,8 @@ const FavorExchangeModal = lazy(() => import('./components/FavorExchangeModal'))
 const Exploration = lazy(() => import('./pages/Exploration'))
 const LogDialog = lazy(() => import('./components/LogDialog'))
 const ItemDetailModal = lazy(() => import('./components/ItemDetailModal'))
+const PlantDollModal = lazy(() => import('./components/PlantDollModal'))
+const ArsonModal = lazy(() => import('./components/ArsonModal'))
 const ItemTransferModal = lazy(() => import('./components/ItemTransferModal'))
 const DiscardItemModal = lazy(() => import('./components/DiscardItemModal'))
 const NpcPurchaseRollModal = lazy(() => import('./components/NpcPurchaseRollModal'))
@@ -75,9 +86,13 @@ function App() {
   const [shopItems, setShopItems] = useState([])
   const [acquisitionRequests, setAcquisitionRequests] = useState([])
   const [itemUseRequests, setItemUseRequests] = useState([])
+  const [targetNotices, setTargetNotices] = useState([])
+  const [guardedToday, setGuardedToday] = useState(false)
   const [characterChoices, setCharacterChoices] = useState([])
   const [selectedItem, setSelectedItem] = useState(null)
   const [transferItem, setTransferItem] = useState(null)
+  const [showArson, setShowArson] = useState(false)
+  const [showPlantDoll, setShowPlantDoll] = useState(false)
   const [discardItem, setDiscardItem] = useState(null)
   const [mapFollowerId, setMapFollowerId] = useState(null)
   const [npcPurchaseItem, setNpcPurchaseItem] = useState(null)
@@ -166,6 +181,8 @@ function App() {
 
   const loadAcquisitionRequests = useCallback(async () => {
     if (!characterId) return
+    getTargetNotices(characterId).then(({ data, error }) => { if (!error) setTargetNotices(data || []) })
+    getGuardToday(characterId).then(({ data, error }) => { if (!error) setGuardedToday(Boolean(data)) })
     getItemUseRequests(characterId).then(({ data, error }) => { if (!error) setItemUseRequests(data || []) })
     const { deliveryResult, requestsResult } = await getAcquisitionRequests(characterId)
     const { data, error } = requestsResult
@@ -257,6 +274,8 @@ function App() {
       toast(
         error.message?.includes('already has an owner')
           ? 'ผู้นี้ถูกรับเข้าตำหนักอื่นไปแล้ว'
+          : error.message?.includes('Rank not allowed')
+            ? 'ตำแหน่งของท่านยังไม่มีสิทธิ์ใช้สิ่งของชิ้นนี้'
           : error.message?.includes('Insufficient RP')
             ? 'RP ไม่เพียงพอ'
             : error.message?.includes('not available yet')
@@ -312,6 +331,8 @@ function App() {
               ? 'ท่านยังไม่รู้จักผู้นี้'
               : error.message?.includes('relationship too low')
                 ? 'ท่านยังสนิทกับผู้นี้ไม่พอ'
+            : error.message?.includes('Rank not allowed')
+              ? 'ตำแหน่งของท่านยังไม่มีสิทธิ์ใช้สิ่งของชิ้นนี้'
             : error.message?.includes('Insufficient RP')
               ? 'RP ไม่เพียงพอ'
               : error.message?.includes('out of stock')
@@ -337,10 +358,12 @@ function App() {
     const { data, error } = await submitAcquisitionRequest(characterId, item.id)
     if (error) {
       toast(
-        error.message?.includes('Insufficient RP')
+        error.message?.includes('Rank not allowed')
+          ? 'ตำแหน่งของท่านยังไม่มีสิทธิ์ใช้สิ่งของชิ้นนี้'
+        : error.message?.includes('Insufficient RP')
           ? 'RP ไม่เพียงพอ'
           : error.message?.includes('Favor threshold')
-            ? 'โปรดปรานยังไม่ถึงเกณฑ์'
+            ? 'โปรดปรานไม่พอ'
             : error.message?.includes('locked')
               ? 'ท่านยังไม่ได้รู้จักผู้นี้'
             : error.message?.includes('out of stock')
@@ -377,6 +400,8 @@ function App() {
           ? 'ขออภัย ยังไม่อาจเสี่ยงทายได้ในยามนี้ โปรดแจ้งทีมงาน'
           : error.message?.includes('Catalog item is not available')
             ? 'สิ่งของชิ้นนี้ยังไม่เปิดให้เบิก'
+          : error.message?.includes('Rank not allowed')
+            ? 'ตำแหน่งของท่านยังไม่มีสิทธิ์ใช้สิ่งของชิ้นนี้'
           : error.message?.includes('Insufficient RP')
           ? 'RP ไม่เพียงพอ'
           : error.message?.includes('already active')
@@ -410,6 +435,9 @@ function App() {
 
   async function handleRequestItem(values) {
     const result = await createItemUseRequest(characterId, values)
+    if (!result.error && values.accessMethod && result.data) {
+      await setItemUseAccess(characterId, result.data, values.accessMethod)
+    }
 
     if (!result.error) {
       setSelectedItem(null)
@@ -534,6 +562,22 @@ function App() {
               setTransferItem(item)
             }}
             onDiscardItem={(item) => setDiscardItem(item)}
+            guardedToday={guardedToday}
+            onPlantDoll={async () => {
+              if (!characterChoicesLoaded.current) await loadCharacterChoices()
+              setShowPlantDoll(true)
+            }}
+            onStartFire={async () => {
+              if (!characterChoicesLoaded.current) await loadCharacterChoices()
+              setShowArson(true)
+            }}
+            onUseNeedle={async () => {
+              const { data, error } = await applySilverNeedle(characterId)
+              if (error) { toast('ขออภัย ไม่พบเข็มเงินในคลัง โปรดรีเฟรชหน้า'); return }
+              setGuardedToday(true)
+              toast(data === 'already' ? 'วันนี้ท่านตรวจอาหารไปแล้ว' : 'ข้าน้อยตรวจอาหารวันนี้ด้วยเข็มเงินแล้ว (จนถึง 22:00)')
+              await loadInventory()
+            }}
           />
         }
         right={
@@ -555,6 +599,27 @@ function App() {
                 navigate('/exploration')
               }}
             />
+            <TargetNoticeCard
+              notices={targetNotices}
+              onRoll={async (requestId) => {
+                const { data, error } = await rollTargetDefense(characterId, requestId)
+                if (error) { toast('ขออภัย ทอยไม่สำเร็จ โปรดลองใหม่อีกคราเถิด'); return null }
+                return data
+              }}
+              onFate={async (requestId, choice) => {
+                const { error } = await choosePlayerFate(characterId, requestId, choice)
+                if (error) { toast('ขออภัย บันทึกไม่สำเร็จ โปรดลองใหม่อีกคราเถิด'); return false }
+                toast('ข้าน้อยแจ้งทีมงานแล้ว')
+                return true
+              }}
+              onDone={(requestId) => setTargetNotices((current) => current.filter((notice) => notice.id !== requestId))}
+              onAnswer={async (requestId, choice) => {
+                const { error } = await answerTargetNotice(characterId, requestId, choice)
+                if (error) { toast('ขออภัย ส่งคำตอบไม่สำเร็จ โปรดลองใหม่อีกคราเถิด'); return }
+                setTargetNotices((current) => current.filter((notice) => notice.id !== requestId))
+                toast('ข้าน้อยแจ้งทีมงานแล้ว')
+              }}
+            />
             <RequestsCard
               roleSubmissions={roleSubmissions}
               acquisitions={acquisitionRequests}
@@ -565,6 +630,13 @@ function App() {
                 if (!error) await loadRoleSubmissions()
               }}
               onAcknowledgeAcquisition={handleAcknowledgeAcquisition}
+              onRollUse={async (request) => {
+                const { data, error } = await rollItemUse(characterId, request.id)
+                if (error) { toast('ขออภัย ทอยไม่สำเร็จ โปรดลองใหม่อีกคราเถิด'); return }
+                const label = { success: 'สำเร็จ', failure: 'พลาด ข่าวลือจะย้อนถึงท่าน', critical_failure: 'พลาดร้ายแรง' }[data.result]
+                toast(`ทอยได้ ${data.roll} (ต้องมากกว่า ${data.target}) · ${label} · ทีมงานจะแจ้งผลต่อ`)
+                await loadAcquisitionRequests()
+              }}
             />
           </>
         }
@@ -584,7 +656,7 @@ function App() {
             <b aria-label="เป็น">→</b>
             <strong>{promotionDecree.to}</strong>
           </div>
-          <p>ผ่านเกณฑ์ {Number(promotionDecree.favorRequired || 0).toLocaleString('th-TH')} โปรดปราน</p>
+          <p>ใช้ {Number(promotionDecree.favorRequired || 0).toLocaleString('th-TH')} โปรดปราน</p>
         </SealDecree>
       )}
       {showLog && (
@@ -656,6 +728,25 @@ function App() {
           rp={character?.rp}
           onClose={() => setNpcPurchaseItem(null)}
           onAttempt={handleNpcPurchaseAttempt}
+        />
+      )}
+
+      {showPlantDoll && (
+        <PlantDollModal
+          characters={characterChoices}
+          currentCharacterId={characterId}
+          onClose={() => setShowPlantDoll(false)}
+          onDone={() => Promise.all([loadInventory(), loadActivities()])}
+        />
+      )}
+
+      {showArson && (
+        <ArsonModal
+          inventory={inventory}
+          characters={characterChoices}
+          currentCharacterId={characterId}
+          onClose={() => setShowArson(false)}
+          onDone={() => Promise.all([loadInventory(), loadActivities()])}
         />
       )}
 

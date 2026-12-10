@@ -286,3 +286,69 @@ export function getPlayerContacts(characterId) {
 export function getCurrentWeek() {
   return supabase.rpc('get_current_week')
 }
+
+export function getItemUseMeta(itemId) {
+  return supabase.from('items').select('severity, target_outcomes, counter_hint, requires_access, food_poison, needle_detects, counter_items, counter_reduce_items, counter_follower_types').eq('id', itemId).maybeSingle()
+}
+
+export function setItemUseAccess(characterId, requestId, accessMethod) {
+  return supabase.rpc('set_player_item_use_access', {
+    p_character_id: characterId,
+    p_request_id: requestId,
+    p_access_method: accessMethod,
+  })
+}
+
+export function getTargetNotices(characterId) {
+  return supabase.rpc('get_player_target_notices', { p_character_id: characterId })
+}
+
+export function answerTargetNotice(characterId, requestId, choice) {
+  return supabase.rpc('answer_player_target_notice', {
+    p_character_id: characterId,
+    p_request_id: requestId,
+    p_choice: choice,
+  })
+}
+
+export function applySilverNeedle(characterId) {
+  return supabase.rpc('use_silver_needle', { p_character_id: characterId })
+}
+
+export function getGuardToday(characterId) {
+  return supabase.rpc('get_player_guard_today', { p_character_id: characterId })
+}
+
+export function rollTargetDefense(characterId, requestId) {
+  return supabase.rpc('roll_player_target_defense', { p_character_id: characterId, p_request_id: requestId })
+}
+
+export function rollItemUse(characterId, requestId) {
+  return supabase.rpc('roll_player_item_use', { p_character_id: characterId, p_request_id: requestId })
+}
+
+export function choosePlayerFate(characterId, requestId, choice) {
+  return supabase.rpc('choose_player_fate', { p_character_id: characterId, p_request_id: requestId, p_choice: choice })
+}
+
+export function getArsonChance(mode, targetCharacterId) {
+  return supabase.rpc('arson_chance', { p_mode: mode, p_target_character_id: targetCharacterId || null })
+}
+
+export function startArson({ characterId, mode, targetCharacterId, evidenceItem, accessMethod }) {
+  return supabase.rpc('start_player_arson', {
+    p_character_id: characterId,
+    p_mode: mode,
+    p_target_character_id: targetCharacterId || null,
+    p_evidence_item: evidenceItem || null,
+    p_access_method: accessMethod || null,
+  })
+}
+
+export function plantDoll({ characterId, targetCharacterId, accessMethod }) {
+  return supabase.rpc('plant_player_doll', {
+    p_character_id: characterId,
+    p_target_character_id: targetCharacterId,
+    p_access_method: accessMethod,
+  })
+}

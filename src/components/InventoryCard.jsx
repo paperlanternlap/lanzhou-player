@@ -5,7 +5,7 @@ import { categoryGlyphs, categoryLabels } from '../utils/itemLabels'
 
 const PAGE_SIZE = 5
 
-export default function InventoryCard({ inventory = [], onSelectItem, onTransferItem, onDiscardItem }) {
+export default function InventoryCard({ inventory = [], onSelectItem, onTransferItem, onDiscardItem, onUseNeedle, guardedToday = false, onStartFire, onPlantDoll }) {
   const paged = usePaged(inventory, PAGE_SIZE)
   const [openId, setOpenId] = useState(null)
   const items = paged.items
@@ -33,7 +33,15 @@ export default function InventoryCard({ inventory = [], onSelectItem, onTransfer
                 <div className="inv-body">
                   <p>{item.description || 'ยังไม่มีคำบรรยาย'}</p>
                   <div className="inv-acts">
-                    <button type="button" className="inv-btn main" onClick={() => onSelectItem?.(item)}>ส่งคำขอใช้</button>
+                    {name === 'เข็มเงินตรวจพิษ'
+                      ? <button type="button" className="inv-btn main" disabled={guardedToday} onClick={() => onUseNeedle?.()}>{guardedToday ? 'วันนี้ตรวจอาหารแล้ว' : 'ตรวจอาหารวันนี้ (ใช้ 1 เล่ม)'}</button>
+                      : <button type="button" className="inv-btn main" onClick={() => onSelectItem?.(item)}>ส่งคำขอใช้</button>}
+                    {onStartFire && ['น้ำมันตะเกียง', 'หินเหล็กไฟ', 'ฟางแห้ง'].includes(name) && ['น้ำมันตะเกียง', 'หินเหล็กไฟ', 'ฟางแห้ง'].every((m) => inventory.some((row) => (row.item_name ?? row.name) === m && (row.quantity ?? row.amount) > 0)) && (
+                      <button type="button" className="inv-btn" onClick={() => onStartFire()}>ก่อไฟ</button>
+                    )}
+                    {onPlantDoll && name === 'ตุ๊กตาคุณไสย' && (
+                      <button type="button" className="inv-btn" onClick={() => onPlantDoll()}>แอบวาง</button>
+                    )}
                     {item.transferable !== false && <button type="button" className="inv-btn" onClick={() => onTransferItem?.(item)}>มอบให้ผู้อื่น</button>}
                     <button type="button" className="inv-btn quiet" onClick={() => onDiscardItem?.(item)}>ทิ้ง</button>
                   </div>
@@ -44,6 +52,11 @@ export default function InventoryCard({ inventory = [], onSelectItem, onTransfer
         }) : (
           <div className="pv-empty"><b>คลังของท่านยังว่างเปล่า</b><span>สิ่งของที่ท่านได้รับ ข้าน้อยจะเก็บรักษาไว้ที่นี่</span></div>
         )}
+        {paged.multi && Array.from({ length: PAGE_SIZE - items.length }, (_, index) => (
+          <div className="inv-item is-filler" aria-hidden="true" key={`filler-${index}`}>
+            <div className="inv-row"><span className="inv-icon" /><span className="inv-name"><b>&nbsp;</b><small>&nbsp;</small></span></div>
+          </div>
+        ))}
         </div>
         <Pager paged={paged} />
       </div>

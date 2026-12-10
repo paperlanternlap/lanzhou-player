@@ -1,7 +1,35 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { getItemUseMeta } from '../services/playerService'
 import { categoryGlyphs } from '../utils/itemLabels'
 
 // แบบฟอร์มเปลี่ยนตามหมวดของ · target: none = ไม่มีเป้าหมาย, choose = ตัวท่านเอง/ผู้อื่น, other = ต้องเลือกผู้อื่น
+const severityLabels = ['ป้องกันตัว', 'เบา', 'กลาง', 'หนัก']
+const followerLabels = {
+  observant_maid: 'นางกำนัลช่างสังเกต',
+  seamstress: 'ช่างเย็บถัก',
+  cook: 'คนครัว',
+  kitchen_maid: 'นางกำนัลห้องเครื่อง',
+  physician_aide: 'ผู้ช่วยหมอ',
+}
+
+// สิ่งที่เป้าหมายใช้ขวางได้ แยกตามความแรง (ตรงกับที่ระบบคำนวณตอนเป้าหมายทอยตอบสนอง)
+function counterLines(meta) {
+  if (!meta) return []
+  const lines = []
+  if (meta.food_poison) {
+    lines.push(['กันได้ทั้งหมด', 'เป้าหมายมีนางกำนัลผู้ตรวจพิษ (เว้นแต่ท่านเข้าถึงผ่านผู้ตรวจพิษคนนั้นเอง)'])
+    if (meta.needle_detects) lines.push(['กันได้ทั้งหมด', 'เป้าหมายใช้เข็มเงินตรวจอาหารในวันนั้น'])
+    else lines.push(['เข็มเงินตรวจไม่ได้', 'ของชิ้นนี้ทำให้เข็มเงินไม่ดำ'])
+  }
+  if (meta.counter_items?.length) lines.push(['กันได้ทั้งหมด', `เป้าหมายมี${meta.counter_items.join(' หรือ ')}ในคลัง (ใช้ไป 1 ชิ้น)`])
+  if (meta.counter_reduce_items?.length) lines.push(['ลดผล 1 ระดับ', `เป้าหมายมี${meta.counter_reduce_items.join(' หรือ ')}ในคลัง (ใช้ไป 1 ชิ้น)`])
+  if (meta.counter_follower_types?.length) {
+    lines.push(['ทอยตอบสนอง −1', `เป้าหมายมีผู้ติดตามเป็น${meta.counter_follower_types.map((type) => followerLabels[type] || type).join(' หรือ ')}`])
+  }
+  if (!lines.length && meta.counter_hint) lines.push(['อื่น ๆ', meta.counter_hint])
+  return lines
+}
+
 const categoryForms = {
   access: { target: 'none', type: 'unlock', effect: 'จะใช้อย่างไร', example: 'ใช้แผนที่หาทางลับใต้ตำหนักเย็น' },
   story: { target: 'none', type: 'self', effect: 'จะทำอะไรกับสิ่งนี้', example: 'เปิดอ่านบันทึกของพระสนมองค์ก่อน' },
@@ -29,6 +57,17 @@ export default function ItemDetailModal({
   const [desiredEffect, setDesiredEffect] = useState('')
   const [details, setDetails] = useState('')
   const [roleUrl, setRoleUrl] = useState('')
+  const [accessMethod, setAccessMethod] = useState('')
+  const [meta, setMeta] = useState(null)
+
+  useEffect(() => {
+    if (!item.item_id) return
+    let alive = true
+    getItemUseMeta(item.item_id).then(({ data }) => { if (alive) setMeta(data || null) })
+    return () => { alive = false }
+  }, [item.item_id])
+  const severity = meta?.severity ?? null
+  const outcomes = meta?.target_outcomes || []
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState('')
 
@@ -36,7 +75,8 @@ export default function ItemDetailModal({
   const onOther = hasTarget && useOn === 'other'
   const requestType = form.type || (onOther ? 'target' : 'self')
   const canRequest = Boolean(item.item_id)
-  const ready = desiredEffect.trim() && roleUrl.trim() && (!onOther || targetCharacterId)
+  const needsAccess = onOther && Boolean(meta?.requires_access)
+  const ready = desiredEffect.trim() && roleUrl.trim() && (!onOther || (targetCharacterId && (!needsAccess || accessMethod.trim())))
 
   async function handleSubmit(event) {
     event.preventDefault()
@@ -53,6 +93,7 @@ export default function ItemDetailModal({
       desiredEffect: desiredEffect.trim(),
       details: details.trim(),
       roleUrl: roleUrl.trim(),
+      accessMethod: needsAccess ? accessMethod.trim() : '',
       secrecyLevel: 'normal',
     })
     setSubmitting(false)
@@ -82,7 +123,7 @@ export default function ItemDetailModal({
           <span className="pv-dialog__glyph" aria-hidden="true">{categoryGlyphs[item.use_category] || '物'}</span>
           <div>
             <h2 id="item-detail-title">ขอใช้ {item.item_name ?? item.name}</h2>
-            <p>มี {item.quantity} ชิ้น{item.requires_roll ? ' · ต้องทอยกับทีมงานหลังไมค์' : ''}</p>
+            <p>มี {item.quantity} ชิ้น{item.requires_roll ? ' · ต้องทอยตอนใช้' : ''}{severity !== null && <span className={`pv-sev is-${severity}`}>{severityLabels[severity]}</span>}</p>
           </div>
         </header>
 
@@ -90,10 +131,10 @@ export default function ItemDetailModal({
           <p className="pv-dialog__note">สิ่งของชิ้นนี้ยังไม่อาจใช้ผ่านระบบ โปรดแจ้งทีมงาน</p>
         ) : (
           <form className="pv-form" onSubmit={handleSubmit}>
-            {targetMode === 'choose' && (
+            {(targetMode === 'choose' || targetMode === 'other') && (
               <div className="pv-form__field">
-                <span className="pv-form__label">{form.choose}</span>
-                <div className="pv-seg" role="radiogroup" aria-label={form.choose}>
+                <span className="pv-form__label">{form.choose || 'ใช้กับ'}</span>
+                <div className="pv-seg" role="radiogroup" aria-label={form.choose || 'ใช้กับ'}>
                   {[['self', 'ตัวท่านเอง'], ['other', 'ผู้อื่น']].map(([value, label]) => (
                     <button key={value} type="button" role="radio" aria-checked={useOn === value} className={useOn === value ? 'is-on' : ''}
                       onClick={() => { setUseOn(value); setTargetCharacterId(''); setActorName('') }}>{label}</button>
@@ -106,7 +147,7 @@ export default function ItemDetailModal({
               <>
                 <div className="pv-form__row">
                   <label>
-                    {targetMode === 'other' ? 'เป้าหมาย' : 'ผู้ใด'}
+                    {item.requires_target || form.target === 'other' ? 'เป้าหมาย' : 'ผู้ใด'}
                     <select required value={targetCharacterId} onChange={(event) => setTargetCharacterId(event.target.value)}>
                       <option value="">เลือกตัวละคร</option>
                       {characters
@@ -126,16 +167,53 @@ export default function ItemDetailModal({
                     </select>
                   </label>
                 </div>
-                <div className="pv-form__warn">
-                  <b>ใช้กับผู้อื่นต้องเป็นไปได้จริง</b>
-                  <p>ท่านหรือผู้ติดตามที่ลงมือต้องอยู่ในสถานการณ์ที่ทำได้ เช่น จะวางยาพิษในอาหารของกุ้ยเฟย ต้องมีผู้สามารถเข้าใกล้เครื่องเสวย หากไม่ใช่โรลที่ตกลงกันแล้ว ทีมงานอาจส่งกลับหรือไม่อนุมัติ</p>
-                </div>
+                {onOther && (<>
+                {needsAccess && (
+                <label>
+                  เข้าถึงตัวหรือของของเป้าหมายอย่างไร
+                  <textarea required rows="2" value={accessMethod}
+                    placeholder="เช่น ติดสินบนนางกำนัลห้องเครื่องให้ใส่ในชา หรือให้ผู้ติดตามไปที่ลานซักผ้า"
+                    onChange={(event) => setAccessMethod(event.target.value)} />
+                </label>
+                )}
+                <details className="pv-rules">
+                  <summary>{severity >= 2 ? 'ทอยแล้วจะเกิดอะไร เป้าหมายโดนแค่ไหน และอะไรขวางท่านได้' : 'สิ่งของนี้ได้ผลอย่างไร และอะไรขวางท่านได้'} <span>อ่านก่อนส่ง</span></summary>
+                  <ul>
+                    {severity >= 2 ? (
+                      <>
+                        <li><b>ทอยสำเร็จ</b> ใช้ของสำเร็จ</li>
+                        <li><b>ทอยพลาด</b> เกิดข่าวลือย้อนกลับมาถึงตัวท่าน</li>
+                        <li><b>ถ้าเป้าหมายมีของแก้ทางหรือคนคอยกัน</b> ระบบเช็กให้เองตอนเป้าหมายทอย (ดู "สิ่งที่อาจขวางท่าน")</li>
+                        <li><b>ถ้าเป้าหมายไม่ได้ป้องกัน</b> เป้าหมายจะทอย d6 ยิ่งได้แต้มสูง ยิ่งได้รับมาก
+                          <ul className="pv-rules__counters">
+                            <li><i>ได้ 1</i>ตรวจพบหรือไม่ได้รับสาร ไม่มีผลทางร่างกาย</li>
+                            <li><i>ได้ 2</i>โดนแบบเบา{outcomes.length ? `: ${outcomes[outcomes.length - 1]}` : ''}</li>
+                            <li><i>ได้ 3</i>โดนปานกลาง{outcomes.length ? `: ${outcomes[Math.min(1, outcomes.length - 1)]}` : ''}</li>
+                            <li><i>ได้ 4–6</i>โดนหนัก{outcomes.length ? `: ${outcomes[0]}` : ''}</li>
+                          </ul>
+                          <small className="pv-rules__note">อาการจะออกมาแบบไหน เป้าหมายเป็นคนเลือกเองในโรล</small>
+                        </li>
+                      </>
+                    ) : severity === 1 ? (
+                      <li>ไม่ต้องทอย สิ่งของนี้กระทบแค่โอกาสหรือข่าวสาร ไม่แตะตัวผู้ใด</li>
+                    ) : null}
+                    {severity < 2 && outcomes.length > 0 && <li><b>ผลที่เป้าหมายอาจได้</b> {outcomes.join(' / ')}</li>}
+                    {counterLines(meta).length > 0 && (
+                      <li><b>สิ่งที่อาจขวางท่าน</b>
+                        <ul className="pv-rules__counters">
+                          {counterLines(meta).map(([strength, text]) => <li key={text}><i>{strength}</i>{text}</li>)}
+                        </ul>
+                      </li>
+                    )}
+                  </ul>
+                </details>
+                </>)}
               </>
             )}
 
             <label>
               {form.effect}
-              <textarea required rows="3" value={desiredEffect} placeholder={`เช่น ${form.example}`} onChange={(event) => setDesiredEffect(event.target.value)} />
+              <textarea required rows="2" value={desiredEffect} placeholder={`เช่น ${form.example}`} onChange={(event) => setDesiredEffect(event.target.value)} />
             </label>
 
             <label>

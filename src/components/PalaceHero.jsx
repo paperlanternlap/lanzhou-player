@@ -62,10 +62,10 @@ export default function PalaceHero({ character, onLogout, onExplore, onOpenShop,
               <button type="button" className={`palace-promo${ready ? ' is-ready' : ''}`} onClick={ready ? onPromote : undefined} aria-disabled={!ready}>
                 <span className="palace-promo__top"><span>เลื่อนขั้นสู่ <b>{next}</b></span><span>{formatNumber(favor)}/{formatNumber(required)}</span></span>
                 <span className="palace-promo__bar"><i style={{ width: `${progress}%` }} /></span>
-                <span className="palace-promo__go">{ready ? 'รับพระราชโองการ ›' : `ขาดความโปรดปรานอีก ${formatNumber(remaining)}`}</span>
+                <span className="palace-promo__go">{ready ? `รับพระราชโองการ · ใช้ ${formatNumber(required)} ›` : `ขาดความโปรดปรานอีก ${formatNumber(remaining)}`}</span>
               </button>
             ) : (
-              <div className="palace-promo"><div className="palace-promo__top"><span>ตำแหน่งนี้สูงสุดแล้ว</span></div></div>
+              <div className="palace-promo is-max"><small>ตำแหน่งสูงสุดของสายนี้</small><b>{character?.position}</b><span>บรรลุแล้ว · ความโปรดปรานยังใช้แลกสิ่งอื่นได้</span></div>
             )}
           </div>
 

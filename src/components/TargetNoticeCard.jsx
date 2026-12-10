@@ -1,0 +1,111 @@
+import { useState } from 'react'
+
+const severityLabels = ['', 'เบา', 'กลาง', 'หนัก']
+
+function timeLeft(deadline) {
+  const hours = Math.max(0, Math.round((new Date(deadline) - Date.now()) / 3600000))
+  return hours > 0 ? `ตอบภายใน ${hours} ชั่วโมง` : 'เลยกำหนดแล้ว ทีมงานจะเลือกผลที่เบาที่สุดให้'
+}
+
+// กล่องแจ้งเป้าหมาย: ไม่บอกว่าใครทำหรือใช้ของอะไร เจ้าของตัวละครเลือกเองว่าผลออกมาแบบไหน
+export default function TargetNoticeCard({ notices = [], onAnswer, onRoll, onDone, onFate }) {
+  const [picked, setPicked] = useState({})
+  const [rolled, setRolled] = useState({})
+  const [busy, setBusy] = useState(null)
+  if (!notices.length) return null
+
+  async function roll(notice) {
+    setBusy(notice.id)
+    const data = await onRoll(notice.id)
+    setBusy(null)
+    if (data) setRolled((current) => ({ ...current, [notice.id]: data }))
+  }
+
+  async function fate(notice, choice) {
+    setBusy(notice.id)
+    const ok = await onFate(notice.id, choice)
+    setBusy(null)
+    if (ok) onDone(notice.id)
+  }
+
+  async function answer(notice) {
+    const choice = notice.options?.length ? picked[notice.id] : 'รับทราบ'
+    if (!choice) return
+    setBusy(notice.id)
+    await onAnswer(notice.id, choice)
+    setBusy(null)
+  }
+
+  return (
+    <section className="pv-section">
+      <div className="pv-head"><span className="pv-mark" aria-hidden="true">異</span><h2>มีบางอย่างผิดปกติ</h2><small>{notices.length} เรื่อง</small></div>
+      <div className="pv-panel">
+        {notices.map((notice) => {
+          const done = rolled[notice.id] || (notice.fate_pending ? { roll: notice.roll, reason: notice.reason, result: notice.result, fate_required: true } : null)
+          return (
+          <article className="tn" key={notice.id}>
+            <div className="tn-t">
+              {notice.severity > 0 && <span className={`pv-sev is-${notice.severity}`}>{severityLabels[notice.severity]}</span>}
+              <small>{timeLeft(notice.deadline)}</small>
+            </div>
+            <p className="tn-n">{notice.notice}</p>
+            {notice.needs_roll ? (
+              done ? (
+                <div className="tn-roll">
+                  {done.roll != null && <b className="tn-die">{done.roll}</b>}
+                  <div>
+                    <p>{done.reason}</p>
+                    <p className="tn-res">{done.result}</p>
+                    <small>อาการจะออกมาแบบไหน ท่านเป็นผู้เลือกเองในโรล</small>
+                  </div>
+                </div>
+              ) : (
+                <>
+                  <p className="tn-q">ท่านต้องทอย d6 · ยิ่งได้แต้มสูง ยิ่งได้รับมาก</p>
+                  <ul className="tn-bands">
+                    <li><b>1</b>ตรวจพบหรือไม่ได้รับสาร ไม่มีผลทางร่างกาย</li>
+                    {[...notice.options].reverse().map((option, index) => (
+                      <li key={option}><b>{['2', '3', '4–6'][index] || ''}</b>{option}</li>
+                    ))}
+                  </ul>
+                  <p className="tn-help">ระบบดูให้เองว่าท่านมีอะไรช่วย: ผู้ติดตามที่ตรงงานลดแต้ม −1 · ของแก้ทางในคลังกันได้ทั้งหมด หรือลดผลลง 1 ระดับ · อาการจะออกมาแบบไหน ท่านเลือกเองในโรล</p>
+                </>
+              )
+            ) : notice.options?.length > 0 && (
+              <>
+                <p className="tn-q">ตัวละครของท่านได้รับผลแบบไหน ท่านเป็นผู้เลือก</p>
+                <div className="tn-opts" role="radiogroup" aria-label="เลือกผล">
+                  {notice.options.map((option) => (
+                    <button type="button" key={option} role="radio" aria-checked={picked[notice.id] === option}
+                      className={picked[notice.id] === option ? 'is-on' : ''}
+                      onClick={() => setPicked((current) => ({ ...current, [notice.id]: option }))}>{option}</button>
+                  ))}
+                </div>
+              </>
+            )}
+            <div className="tn-f">
+              {notice.needs_roll ? (
+                done?.fate_required
+                  ? (
+                    <div className="tn-fate">
+                      <p>พิษนี้ถึงแก่ชีวิต ผลถาวรต้องได้ความยินยอมจากท่าน ท่านเลือกชะตาของตัวละครเอง</p>
+                      <div>
+                        <button type="button" className="pv-btn main" disabled={busy === notice.id} onClick={() => fate(notice, 'survive')}>ไม่เปิดรับผลถาวร: ป่วยหนักแต่รอด</button>
+                        <button type="button" className="pv-btn quiet" disabled={busy === notice.id} onClick={() => fate(notice, 'exile')}>ป่วยซมจนถูกส่งออกจากวัง</button>
+                        <button type="button" className="pv-btn danger" disabled={busy === notice.id} onClick={() => fate(notice, 'death')}>ตัวละครเสียชีวิต</button>
+                      </div>
+                    </div>
+                  )
+                  : done
+                  ? <button type="button" className="pv-btn main" onClick={() => onDone(notice.id)}>รับทราบ</button>
+                  : <button type="button" className="pv-btn main" disabled={busy === notice.id} onClick={() => roll(notice)}>{busy === notice.id ? 'กำลังทอย…' : 'ทอยตอบสนอง'}</button>
+              ) : <button type="button" className="pv-btn main" disabled={busy === notice.id || (notice.options?.length > 0 && !picked[notice.id])}
+                onClick={() => answer(notice)}>{busy === notice.id ? 'กำลังส่ง…' : notice.options?.length ? 'ยืนยัน' : 'รับทราบ'}</button>}
+            </div>
+          </article>
+          )
+        })}
+      </div>
+    </section>
+  )
+}
