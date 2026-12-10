@@ -103,10 +103,19 @@ export default function FollowerCard({
                     </>
                   ) : (
                     <>
-                      <span>ยังไม่ได้กำหนด Talent</span>
+                      <span>{follower.traits?.length ? 'ทักษะ / ข้อเสีย' : 'ยังไม่ได้กำหนด Talent'}</span>
                     </>
                   )}
                 </div>
+                {follower.traits?.length > 0 && (
+                  <div className="follower-traits">
+                    {follower.traits.map((trait) => (
+                      <span key={trait.key} className={`follower-trait ${trait.kind}`} title={trait.gm_hint}>
+                        {trait.kind === 'talent' ? '+' : '−'} {trait.label}
+                      </span>
+                    ))}
+                  </div>
+                )}
                 {(follower.appearance || follower.personality || follower.daily_duty || follower.backstory) && (
                   <details className="follower-profile">
                     <summary>ประวัติผู้ติดตาม</summary>

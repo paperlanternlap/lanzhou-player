@@ -14,6 +14,18 @@ export const followerTypeLabels = {
   courier: 'คนส่งของ',
   ritual_attendant: 'ผู้ดูแลงานพิธี',
   other: 'ผู้ติดตาม',
+  observant_maid: 'นางกำนัลฝ่ายจิปาถะ',
+  seamstress: 'นางกำนัลฝ่ายเย็บปัก',
+  devout_maid: 'นางกำนัลฝ่ายพิธีการ',
+  young_eunuch: 'ขันทีฝึกหัด',
+  literate_eunuch: 'ขันทีฝ่ายหอจดหมายเหตุ',
+  veteran: 'ทหารผ่านศึก',
+  physician_aide: 'ผู้ช่วยแพทย์',
+  cook: 'คนฝ่ายห้องเครื่อง',
+  temple: 'คนจากวัด',
+  craftsman: 'ช่าง',
+  messenger: 'คนส่งสาร',
+  child: 'คนรับใช้วัยเด็ก',
 }
 
 export const shopSections = [

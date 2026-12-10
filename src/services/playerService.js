@@ -14,6 +14,23 @@ function isMissingTalentRelation(error) {
   return error?.code === 'PGRST200' || TALENT_RELATION_ERRORS.some((text) => error?.message?.includes(text))
 }
 
+// ทักษะ/ข้อเสีย โหลดแยก ถ้ายังไม่มีตารางก็แสดงการ์ดตามปกติ
+async function attachTraits(result) {
+  const ids = (result.data || []).map((follower) => follower.id)
+  if (result.error || !ids.length) return result
+  const traits = await supabase
+    .from('follower_traits')
+    .select('follower_id, trait:follower_trait_catalog(key, kind, label, gm_hint, location_tag, bonus_percent, sort_order)')
+    .in('follower_id', ids)
+  if (traits.error) return result
+  const byFollower = {}
+  for (const row of traits.data || []) {
+    if (row.trait) (byFollower[row.follower_id] ||= []).push(row.trait)
+  }
+  for (const list of Object.values(byFollower)) list.sort((a, b) => a.sort_order - b.sort_order)
+  return { ...result, data: result.data.map((follower) => ({ ...follower, traits: byFollower[follower.id] || [] })) }
+}
+
 async function getFollowersByOwner(characterId) {
   let result = await supabase
     .from('follower_master')
@@ -26,7 +43,7 @@ async function getFollowersByOwner(characterId) {
       .select(FOLLOWER_FIELDS_WITHOUT_TALENTS)
       .eq('owner_character_id', characterId)
   }
-  return result
+  return attachTraits(result)
 }
 
 async function getAvailableFollowers() {
@@ -45,7 +62,7 @@ async function getAvailableFollowers() {
       .eq('active', true)
       .eq('source', 'shop')
   }
-  return result
+  return attachTraits(result)
 }
 
 export function getPlayerCharacter(characterId) {

@@ -62,8 +62,10 @@ export default function Exploration({ characterId, onChanged, initialFollowerId 
   const selectedFollower = actor === 'self' ? null : followers.find((follower) => String(follower.id) === actor)
   const talentModifier = selectedFollower?.talents?.filter((talent) => location?.tags?.includes(talent.talent_key))
     .reduce((total, talent) => total + Number(talent.modifier_percent || 0), 0) || 0
+  const traitModifier = selectedFollower?.traits?.filter((trait) => trait.kind === 'talent' && location?.tags?.includes(trait.key))
+    .reduce((total, trait) => total + Number(trait.bonus_percent || 0), 0) || 0
   const previewChance = location && (actor === 'self' || Array.isArray(selectedFollower?.talents))
-    ? Math.max(5, Math.min(95, Math.round(Number(location.base_success_percent || 60) * (1 + talentModifier / 100))))
+    ? Math.max(5, Math.min(95, Math.round(Number(location.base_success_percent || 60) * (1 + (talentModifier + traitModifier) / 100))))
     : null
   const activeMission = history.find((mission) => mission.status === 'exploring' &&
     (actor === 'self' ? mission.follower_id == null : String(mission.follower_id) === actor))
@@ -133,6 +135,14 @@ export default function Exploration({ characterId, onChanged, initialFollowerId 
                 <option value="self">ไปด้วยตัวเอง{selfBusy ? ' · มีงานค้าง' : !selfAllowed ? ' · ยังไม่มีสิทธิ์เข้าพื้นที่' : ''}</option>
                 {followers.map((person) => <option key={person.id} value={person.id} disabled={!eligibleFollowers.some((eligible) => eligible.id === person.id)}>{person.name}{person.status?.trim() !== 'idle' ? ' · ไม่ว่าง' : !eligibleFollowers.some((eligible) => eligible.id === person.id) ? ' · เข้าที่นี่ไม่ได้' : ''}</option>)}
               </select></label>
+              {selectedFollower?.traits?.length > 0 && location && (
+                <div className="follower-traits">
+                  {selectedFollower.traits.map((trait) => {
+                    const hit = trait.kind === 'talent' ? location.tags?.includes(trait.key) : !trait.location_tag || location.tags?.includes(trait.location_tag)
+                    return <span key={trait.key} className={`follower-trait ${trait.kind}${hit ? ' hit' : ' idle'}`} title={trait.gm_hint}>{trait.kind === 'talent' ? '+' : '−'} {trait.label}{hit ? (trait.kind === 'talent' ? ' · ถนัดที่นี่' : ' · เสี่ยงที่นี่') : ''}</span>
+                  })}
+                </div>
+              )}
               {location?.active && actorAllowed && previewChance != null && <p className="exploration-chance">โอกาสสำรวจสำเร็จ {previewChance}%</p>}
               <button className="primary-button" disabled={!canStart || busy} type="submit">{busy ? 'กำลังส่งสำรวจ…' : actor === 'self' ? 'สำรวจ' : 'ส่งผู้ติดตามสำรวจ'}</button>
               {!loading && blockedReason && !activeMission && <p className="exploration-blocked-reason" role="status">{blockedReason}</p>}

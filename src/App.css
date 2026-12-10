@@ -187,3 +187,9 @@
 .follower-profile summary { cursor: pointer; font-weight: 600; }
 .follower-profile p { margin: 6px 0 0; line-height: 1.5; }
 .exploration-complication { color: #a2453b; font-size: 13px; }
+
+.follower-traits { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+.follower-trait { font-size: 12px; padding: 2px 8px; border-radius: 999px; cursor: help; }
+.follower-trait.talent { background: rgba(63,122,74,0.12); color: #3f7a4a; }
+.follower-trait.flaw { background: rgba(162,69,59,0.12); color: #a2453b; }
+.follower-trait.idle { opacity: 0.5; } .follower-trait.hit { font-weight: 600; }
