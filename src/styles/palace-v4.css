@@ -492,3 +492,35 @@ button.palace-promo.is-ready:hover { background: linear-gradient(180deg, #eaf6f0
 .sp-dialog .sp-list { flex: 1; min-height: 0; overflow-y: auto; }
 .sp-dialog .ct-pad { flex: 1; min-height: 0; overflow-y: auto; }
 .sp-dialog .sp-pages { margin-top: auto; }
+/* สูงพอดี 6 แถว: ไม่เหลือที่ว่างล่าง และไม่หดตอนสลับแท็บ */
+.modal-backdrop .dialog.sp-dialog { height: auto; max-height: calc(100vh - 48px); }
+.sp-dialog .sp-list { flex: 0 1 auto; min-height: min(564px, 50vh); }
+.sp-dialog .ct-pad { flex: 0 1 auto; min-height: min(640px, 60vh); }
+/* กันวูบ: ทุกแท็บสูงเท่ากันเป๊ะ */
+.modal-backdrop .dialog.sp-dialog:not(.ct-dialog) .sp-top p { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sp-dialog:not(.ct-dialog) .sp-tool { min-height: 104px; align-content: start; }
+.sp-dialog:not(.ct-dialog) .sp-list { flex: none; height: min(564px, calc(100vh - 420px)); min-height: 0; overflow-y: auto; }
+/* แบ่งหน้าแบบไม่วูบ: เมื่อมีหลายหน้า ความสูงคงที่เท่าหน้าเต็ม */
+.pv-page-body.inv-page { min-height: calc(5 * 104px); }
+.pv-page-body.fl-page { min-height: calc(5 * 96px + 34px); }
+.pv-page-body.rq-page { min-height: calc(4 * 92px); }
+/* มือถือ (iPhone Pro Max ~430px): โรงเบิก/ลอบติดต่อ */
+@media (max-width: 560px) {
+  .modal-backdrop .dialog.sp-dialog { width: 100%; max-width: none; border-radius: 18px 18px 0 0; margin-top: auto; max-height: calc(100dvh - 24px); }
+  .sp-top { padding: 16px 52px 0 16px; flex-wrap: nowrap; align-items: center; }
+  .sp-top h2 { font-size: 18px; }
+  .sp-top p { display: none; }
+  .sp-wallet { padding: 4px 10px; display: flex; align-items: baseline; gap: 6px; white-space: nowrap; }
+  .sp-wallet b { display: inline; font-size: 15px; }
+  .sp-wallet small { display: inline; font-size: 11px; }
+  .sp-wallet small:first-child { display: none; }
+  .sp-wallet b::after { content: " RP"; font-size: 11px; font-weight: 400; color: #6b736f; }
+  .sp-wallet b + small::before { content: "· "; }
+  .sp-tabs { padding: 6px 8px 0; }
+  .sp-tabs button { padding: 10px 10px; font-size: 13.5px; }
+  .sp-dialog:not(.ct-dialog) .sp-tool { min-height: 92px; padding: 10px 12px 2px; }
+  .sp-dialog:not(.ct-dialog) .sp-list { height: calc(6 * 70px); max-height: calc(100dvh - 300px); }
+  .sp-head { gap: 10px; padding: 9px 4px; }
+  .sp-g { width: 32px; height: 32px; font-size: 15px; }
+  .sp-pages { padding: 8px; }
+}

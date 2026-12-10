@@ -1,4 +1,8 @@
+import Pager from './Pager'
+import { usePaged } from '../utils/usePaged'
 import { followerTypeLabels } from './shop/shopConfig'
+
+const PAGE_SIZE = 5
 
 function FollowerRow({ follower }) {
   const exploring = follower.status === 'exploring'
@@ -42,23 +46,26 @@ function FollowerRow({ follower }) {
 export default function FollowerCard({ followers = [], onExplore }) {
   const retinue = followers.filter((follower) => follower.source === 'retinue')
   const own = followers.filter((follower) => follower.source !== 'retinue')
-  const groups = [
-    ['ผู้ติดตามประจำตำแหน่ง · วังจัดให้', retinue],
-    ['รับเข้าตำหนักเอง', own],
-  ].filter(([, list]) => list.length)
+  const ordered = [...retinue.map((f) => ({ f, g: 'ผู้ติดตามประจำตำแหน่ง · วังจัดให้' })), ...own.map((f) => ({ f, g: 'รับเข้าตำหนักเอง' }))]
+  const paged = usePaged(ordered, PAGE_SIZE)
 
   return (
     <section className="pv-section">
       <div className="pv-head"><span className="pv-mark" aria-hidden="true">人</span><h2>คนของตำหนัก</h2><small>{followers.length} คน</small></div>
       <div className="pv-panel">
-        {groups.length ? groups.map(([label, list]) => (
-          <div key={label}>
-            <div className="fl-group">{label}</div>
-            {list.map((follower) => <FollowerRow key={follower.id} follower={follower} />)}
+        {ordered.length ? (
+          <div className={paged.multi ? 'pv-page-body fl-page' : undefined}>
+            {paged.items.map(({ f, g }, index) => (
+              <div key={f.id}>
+                {(index === 0 || paged.items[index - 1].g !== g) && <div className="fl-group">{g}</div>}
+                <FollowerRow follower={f} />
+              </div>
+            ))}
           </div>
-        )) : (
+        ) : (
           <div className="pv-empty"><b>ยังไม่มีผู้ติดตาม</b><span>รับผู้ติดตามได้ที่โรงเบิกหลวง</span></div>
         )}
+        <Pager paged={paged} />
         {followers.length > 0 && (
           <p className="fl-foot">กดที่ผู้ติดตามเพื่อดูประวัติ · ส่งสำรวจได้ที่ <button type="button" onClick={onExplore}>ออกสำรวจ ›</button></p>
         )}

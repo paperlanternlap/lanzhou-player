@@ -1,3 +1,5 @@
+import Pager from './Pager'
+import { usePaged } from '../utils/usePaged'
 const roleStatus = {
   pending: ['รอทีมงาน', 'wait'],
   revision: ['ส่งกลับแก้ไข', 'back'],
@@ -63,7 +65,8 @@ export default function RequestsCard({
       action: ['rejected', 'cancelled'].includes(item.status)
         ? { label: 'รับทราบ', run: () => onAcknowledgeAcquisition?.(item.id) } : null,
     })),
-  ].sort((a, b) => new Date(b.date || 0) - new Date(a.date || 0)).slice(0, 8)
+  ].sort((a, b) => new Date(b.date || 0) - new Date(a.date || 0))
+  const paged = usePaged(entries, 4)
 
   const replies = entries.filter((entry) => entry.note).length
 
@@ -71,7 +74,8 @@ export default function RequestsCard({
     <section className="pv-section">
       <div className="pv-head"><span className="pv-mark" aria-hidden="true">書</span><h2>คำร้องของท่าน</h2>{replies > 0 && <small>ตอบกลับ {replies} เรื่อง</small>}</div>
       <div className="pv-panel">
-        {entries.length ? entries.map((entry) => (
+        <div className={paged.multi ? 'pv-page-body rq-page' : undefined}>
+        {entries.length ? paged.items.map((entry) => (
           <article className={`rq${entry.note ? ' has-reply' : ''}`} key={entry.key}>
             <div className="rq-t"><b>{entry.title}</b><span className={`rq-pill ${entry.status[1]}`}>{entry.status[0]}</span></div>
             {entry.note && <p className="rq-r">ทีมงาน: {entry.note}</p>}
@@ -83,6 +87,8 @@ export default function RequestsCard({
         )) : (
           <div className="pv-empty"><b>ยังไม่มีคำร้อง</b><span>ผลงาน คำขอใช้สิ่งของ และการสั่งจัดหา จะแสดงที่นี่</span></div>
         )}
+        </div>
+        <Pager paged={paged} />
       </div>
     </section>
   )

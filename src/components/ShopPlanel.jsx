@@ -96,7 +96,7 @@ export default function ShopPanel({
         ))}
       </nav>
 
-      {sectionEntries.length > 0 && (
+      {(
         <div className="sp-tool">
           <input type="search" value={search} placeholder={isFollowers ? 'ค้นหาชื่อผู้ติดตาม…' : 'ค้นหาสิ่งของ…'}
             onChange={(event) => { setSearch(event.target.value); reset() }} />
@@ -230,8 +230,8 @@ export default function ShopPanel({
         )}
       </div>
 
-      {totalPages > 1 && (
-        <footer className="sp-pages">
+      {(
+        <footer className="sp-pages" style={totalPages > 1 ? undefined : { visibility: 'hidden' }} aria-hidden={totalPages <= 1}>
           <button type="button" aria-label="หน้าก่อนหน้า" disabled={safePage === 1}
             onClick={() => { setPage(safePage - 1); setOpenId(null) }}>‹</button>
           <span>{safePage} / {totalPages}</span>

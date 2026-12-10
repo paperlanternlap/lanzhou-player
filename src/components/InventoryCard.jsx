@@ -1,19 +1,20 @@
+import Pager from './Pager'
+import { usePaged } from '../utils/usePaged'
 import { useState } from 'react'
 import { categoryGlyphs, categoryLabels } from '../utils/itemLabels'
 
-const PAGE_SIZE = 8
+const PAGE_SIZE = 5
 
 export default function InventoryCard({ inventory = [], onSelectItem, onTransferItem, onDiscardItem }) {
-  const [page, setPage] = useState(1)
+  const paged = usePaged(inventory, PAGE_SIZE)
   const [openId, setOpenId] = useState(null)
-  const totalPages = Math.max(1, Math.ceil(inventory.length / PAGE_SIZE))
-  const safePage = Math.min(page, totalPages)
-  const items = inventory.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE)
+  const items = paged.items
 
   return (
     <section className="pv-section">
       <div className="pv-head"><span className="pv-mark" aria-hidden="true">寶</span><h2>คลังสิ่งของ</h2><small>{inventory.length} รายการ{inventory.length ? ' · กดที่สิ่งของเพื่อใช้' : ''}</small></div>
       <div className="pv-panel">
+        <div className={paged.multi ? 'pv-page-body inv-page' : undefined}>
         {items.length ? items.map((item) => {
           const id = item.inventory_id ?? item.id
           const open = openId === id
@@ -43,13 +44,8 @@ export default function InventoryCard({ inventory = [], onSelectItem, onTransfer
         }) : (
           <div className="pv-empty"><b>คลังของท่านยังว่างเปล่า</b><span>สิ่งของที่ท่านได้รับ ข้าน้อยจะเก็บรักษาไว้ที่นี่</span></div>
         )}
-        {totalPages > 1 && (
-          <div className="pv-pages">
-            <button type="button" disabled={safePage === 1} onClick={() => setPage((current) => Math.max(1, current - 1))} aria-label="หน้าก่อนหน้า">‹</button>
-            <span>{safePage} / {totalPages}</span>
-            <button type="button" disabled={safePage === totalPages} onClick={() => setPage((current) => Math.min(totalPages, current + 1))} aria-label="หน้าถัดไป">›</button>
-          </div>
-        )}
+        </div>
+        <Pager paged={paged} />
       </div>
     </section>
   )
