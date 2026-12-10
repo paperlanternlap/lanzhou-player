@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { formatNumber } from '../utils/formatters'
+import { categoryGlyphs, categoryLabels } from '../utils/itemLabels'
 import {
   followerTypeLabels,
   formatShopDeliveryWindow,
@@ -7,353 +8,235 @@ import {
   shopSections,
 } from './shop/shopConfig'
 
+const riskLabel = (level) => (level >= 4 ? 'สูง' : level === 3 ? 'กลาง' : 'ต่ำ')
+const riskClass = (level) => (level >= 4 ? 'risk-h' : level === 3 ? 'risk-m' : 'risk-l')
+
 export default function ShopPanel({
   shopFollowers = [],
   shopItems = [],
   onBuyItem,
   onBuyFollower,
+  rp,
+  favor,
+  currentWeek,
 }) {
-  const [activeSection, setActiveSection] = useState('palace_stock')
-  const [followerType, setFollowerType] = useState('all')
-  const [selectedNpcId, setSelectedNpcId] = useState('')
+  const [section, setSection] = useState('palace_stock')
+  const [filter, setFilter] = useState('all')
+  const [search, setSearch] = useState('')
   const [page, setPage] = useState(1)
+  const [openId, setOpenId] = useState(null)
+  const [confirmId, setConfirmId] = useState(null)
 
-  // ของจากการสำรวจ อีเวนต์ และภารกิจไม่ใช่สินค้าของโรงเบิก
-  const availableItems = useMemo(
-    () => shopItems.filter((item) => item.acquisition_type !== 'story_only'),
-    [shopItems],
-  )
+  const isFollowers = section === 'followers'
+  const items = useMemo(() => shopItems.filter((item) => item.acquisition_type !== 'story_only'), [shopItems])
 
-  const followerTypes = useMemo(() => {
-    const counts = shopFollowers.reduce((result, follower) => {
-      const type = follower.follower_type || 'other'
-      result[type] = (result[type] || 0) + 1
-      return result
-    }, {})
-    return Object.entries(counts).sort(([first], [second]) =>
-      (followerTypeLabels[first] || first).localeCompare(
-        followerTypeLabels[second] || second,
-        'th',
-      ),
-    )
-  }, [shopFollowers])
+  const sectionEntries = useMemo(() => {
+    if (isFollowers) return shopFollowers
+    const list = items.filter((item) => item.acquisition_type === section && (section !== 'restricted' || item.unlocked))
+    if (section !== 'restricted') return list
+    return [...list].sort((a, b) => String(a.acquisition_channel_name).localeCompare(String(b.acquisition_channel_name), 'th'))
+  }, [isFollowers, items, section, shopFollowers])
 
-  const npcGroups = useMemo(() => {
-    const groups = new Map()
-    availableItems
-      .filter((item) => item.acquisition_type === 'restricted' && item.unlocked)
-      .forEach((item) => {
-        const key = String(item.acquisition_channel_id || item.acquisition_channel_name)
-        if (!key || key === 'null' || key === 'undefined') return
-        if (!groups.has(key)) {
-          groups.set(key, {
-            id: key,
-            name: item.acquisition_channel_name,
-            role: item.acquisition_channel_role,
-            accessReason: item.acquisition_channel_access_reason,
-          })
-        }
-      })
-    return Array.from(groups.values())
-  }, [availableItems])
+  const filterKey = (entry) => (isFollowers ? entry.follower_type || 'other' : entry.use_category || 'general')
+  const filterLabel = (key) => (isFollowers ? followerTypeLabels[key] || key : `${categoryGlyphs[key] || ''} ${categoryLabels[key] || key}`.trim())
+  const filters = useMemo(() => {
+    const keys = [...new Set(sectionEntries.map(filterKey))]
+    return keys.sort((a, b) => filterLabel(a).localeCompare(filterLabel(b), 'th'))
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sectionEntries])
 
-  const hasUnknownNpc = availableItems.some(
-    (item) => item.acquisition_type === 'restricted' && !item.unlocked,
-  )
-  const activeNpcId = npcGroups.some((npc) => npc.id === selectedNpcId)
-    ? selectedNpcId
-    : npcGroups[0]?.id || ''
+  const query = search.trim().toLocaleLowerCase('th')
+  const entries = sectionEntries.filter((entry) =>
+    (filter === 'all' || filterKey(entry) === filter)
+    && (!query || `${entry.name} ${entry.description || ''} ${entry.acquisition_channel_name || ''}`.toLocaleLowerCase('th').includes(query)))
 
-  const entries = useMemo(() => {
-    if (activeSection !== 'followers') {
-      if (activeSection === 'restricted') {
-        return availableItems.filter((item) => {
-          const npcId = String(item.acquisition_channel_id || item.acquisition_channel_name)
-          return item.acquisition_type === 'restricted'
-            && item.unlocked
-            && npcId === activeNpcId
-        })
-      }
-      return availableItems.filter(
-        (item) => item.acquisition_type === activeSection,
-      )
-    }
-    if (followerType === 'all') return shopFollowers
-    return shopFollowers.filter(
-      (follower) => (follower.follower_type || 'other') === followerType,
-    )
-  }, [activeNpcId, activeSection, availableItems, followerType, shopFollowers])
-
-  const currentSection = shopSections.find((section) => section.id === activeSection)
   const totalPages = Math.max(1, Math.ceil(entries.length / SHOP_PAGE_SIZE))
   const safePage = Math.min(page, totalPages)
-  const pageEntries = entries.slice(
-    (safePage - 1) * SHOP_PAGE_SIZE,
-    safePage * SHOP_PAGE_SIZE,
-  )
-  const rangeStart = entries.length ? (safePage - 1) * SHOP_PAGE_SIZE + 1 : 0
-  const rangeEnd = Math.min(safePage * SHOP_PAGE_SIZE, entries.length)
+  const pageEntries = entries.slice((safePage - 1) * SHOP_PAGE_SIZE, safePage * SHOP_PAGE_SIZE)
+  const unknownNpcCount = new Set(items.filter((item) => item.acquisition_type === 'restricted' && !item.unlocked)
+    .map((item) => item.acquisition_channel_id)).size
+  const knownNpcCount = new Set(items.filter((item) => item.acquisition_type === 'restricted' && item.unlocked)
+    .map((item) => item.acquisition_channel_id)).size
+  const current = shopSections.find((entry) => entry.id === section)
 
-  function chooseSection(section) {
-    setActiveSection(section)
-    setPage(1)
+  function reset() { setPage(1); setOpenId(null); setConfirmId(null) }
+  function chooseSection(id) { setSection(id); setFilter('all'); setSearch(''); reset() }
+
+  function buy(entry) {
+    setConfirmId(null)
+    if (isFollowers) onBuyFollower?.(entry)
+    else onBuyItem?.(entry)
   }
 
-  function chooseFollowerType(type) {
-    setFollowerType(type)
-    setPage(1)
-  }
-
-  function chooseNpc(npcId) {
-    setSelectedNpcId(npcId)
-    setPage(1)
+  function actionLabel(entry) {
+    if (isFollowers) return 'รับเข้าตำหนัก'
+    if (entry.fulfillment_type === 'staff_request') return 'แลกสิทธิ์'
+    if (section === 'restricted') return entry.acquisition_requires_roll ? 'ซื้อและทอย' : 'เจรจาซื้อ'
+    if (section === 'external_legal') return 'สั่งจัดหา'
+    return 'เบิก'
   }
 
   return (
-    <div className="shop-panel">
-      <div className="shop-intro">
-        <span className="eyebrow">โรงเบิกหลวง</span>
-        <h2>เบิกของ</h2>
-        <p>เลือกสิ่งของที่ต้องการ หรือดูผู้ติดตามที่เปิดรับ</p>
-      </div>
-
-      <div className="shop-toolbar">
-        <div className="segmented-control shop-tabs" role="tablist" aria-label="เลือกช่องทางรับของหรือผู้ติดตาม">
-          {shopSections.map((section) => (
-            <button
-              type="button"
-              role="tab"
-              aria-selected={activeSection === section.id}
-              key={section.id}
-              className={activeSection === section.id ? 'active' : ''}
-              onClick={() => chooseSection(section.id)}
-            >
-              <span className="shop-tab-label">{section.label}</span>
-            </button>
-          ))}
-        </div>
-
-        {activeSection === 'followers' && (
-          <label className="shop-follower-filter">
-            <span>สายผู้ติดตาม</span>
-            <select
-              value={followerType}
-              onChange={(event) => chooseFollowerType(event.target.value)}
-            >
-              <option value="all">ทุกสาย ({shopFollowers.length})</option>
-              {followerTypes.map(([type, count]) => (
-                <option key={type} value={type}>
-                  {followerTypeLabels[type] || type} ({count})
-                </option>
-              ))}
-            </select>
-          </label>
+    <div className="shop-panel sp">
+      <header className="sp-top">
+        <div><h2>โรงเบิกหลวง</h2><p>{current.description}</p></div>
+        {rp != null && (
+          <div className="sp-wallet"><small>RP ของท่าน</small><b>{formatNumber(rp)}</b>
+            {favor != null && <small>โปรดปราน {formatNumber(favor)}</small>}</div>
         )}
-      </div>
+      </header>
 
-      <section className={`shop-section-summary ${activeSection}`}>
-        <div>
-          <h3>{currentSection.title}</h3>
-          <p>{currentSection.description}</p>
-        </div>
-      </section>
+      <nav className="sp-tabs" role="tablist" aria-label="ช่องทางเบิก">
+        {shopSections.map((entry) => (
+          <button key={entry.id} type="button" role="tab" aria-selected={section === entry.id}
+            className={section === entry.id ? 'on' : ''} onClick={() => chooseSection(entry.id)}>
+            {entry.label}
+            {entry.id === 'restricted' && (knownNpcCount + unknownNpcCount > 0) && <small> {knownNpcCount}/{knownNpcCount + unknownNpcCount}</small>}
+          </button>
+        ))}
+      </nav>
 
-      {activeSection === 'restricted' && (
-        <section className="shop-npc-directory" aria-label="ผู้ติดต่อของตัวละคร">
-          <div className="shop-npc-directory__heading">
-            <span>รายชื่อผู้ติดต่อ</span>
-            <p>เลือกชื่อเพื่อดูสิ่งของที่จัดหาได้และเงื่อนไขการเจรจา</p>
-          </div>
-          {npcGroups.length ? (
-            <div className="shop-npc-list" role="tablist" aria-label="รายชื่อ NPC">
-              {npcGroups.map((npc) => (
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={activeNpcId === npc.id}
-                  className={activeNpcId === npc.id ? 'active' : ''}
-                  key={npc.id}
-                  onClick={() => chooseNpc(npc.id)}
-                >
-                  <strong>{npc.name}</strong>
-                  <span>{npc.role}</span>
+      {sectionEntries.length > 0 && (
+        <div className="sp-tool">
+          <input type="search" value={search} placeholder={isFollowers ? 'ค้นหาชื่อผู้ติดตาม…' : 'ค้นหาสิ่งของ…'}
+            onChange={(event) => { setSearch(event.target.value); reset() }} />
+          {filters.length > 1 && filters.length <= 4 && (
+            <div className="sp-chips">
+              {['all', ...filters].map((key) => (
+                <button key={key} type="button" className={filter === key ? 'on' : ''}
+                  onClick={() => { setFilter(key); reset() }}>
+                  {key === 'all' ? 'ทั้งหมด' : filterLabel(key)}
                 </button>
               ))}
             </div>
-          ) : (
-            <div className="shop-npc-locked">
-              <strong>ยังไม่มีผู้ติดต่อ</strong>
-              <span>พบปะตัวละครผ่านการโรลหรืออีเวนต์ เมื่อปลดล็อกความสัมพันธ์แล้ว รายชื่อจะปรากฏที่นี่</span>
-            </div>
           )}
-          {hasUnknownNpc && npcGroups.length > 0 && (
-            <p className="shop-npc-hint">ยังมีผู้ติดต่อที่ตัวละครสามารถค้นพบได้จากเนื้อเรื่อง</p>
+          {filters.length > 4 && (
+            <select className="sp-select" value={filter} aria-label="เลือกหมวด" onChange={(event) => { setFilter(event.target.value); reset() }}>
+              <option value="all">{isFollowers ? 'ทุกสาย' : 'ทุกหมวด'}</option>
+              {filters.map((key) => <option key={key} value={key}>{filterLabel(key)}</option>)}
+            </select>
           )}
-        </section>
+        </div>
       )}
 
-      {(activeSection !== 'restricted' || npcGroups.length > 0) && <div className="shop-grid">
-        {pageEntries.length ? pageEntries.map((entry) => {
-          const isItem = activeSection !== 'followers'
-          const isOut = isItem && entry.is_limited && entry.stock_quantity <= 0
-          const isUnavailable = isItem && !entry.can_request
-          const isSecretLocked = isItem
-            && entry.acquisition_type === 'restricted'
-            && !entry.unlocked
+      <div className="sp-list">
+        {section === 'restricted' && !knownNpcCount && (
+          <div className="sp-empty"><strong>ยังไม่รู้จักผู้ใด</strong><p>ผู้ที่ท่านได้รู้จักจากการโรล การสำรวจ และอีเวนต์ จะปรากฏที่นี่</p></div>
+        )}
+
+        {pageEntries.map((entry, index) => {
+          const isItem = !isFollowers
           const cost = entry.cost ?? entry.price ?? 0
-          const isSpecialEvent = isItem && entry.fulfillment_type === 'staff_request'
-          const currencyLabel = entry.price_currency === 'favor' ? 'แต้มโปรดปราน' : 'แต้ม RP'
-          const actionText = isOut
-            ? 'ของหมด'
-            : isUnavailable
-              ? entry.action_label || 'ยังไม่ผ่านเงื่อนไข'
-              : isItem
-                ? isSpecialEvent
-                  ? 'แลกสิทธิ์เหตุการณ์'
-                  : activeSection === 'restricted'
-                    ? 'เจรจาซื้อ'
-                    : activeSection === 'external_legal'
-                      ? 'สั่งจัดหา'
-                      : 'เบิกของ'
-                : 'รับเข้าตำหนัก'
+          const currency = entry.price_currency === 'favor' ? 'โปรดปราน' : 'RP'
+          const isOut = isItem && entry.is_limited && entry.stock_quantity <= 0
+          const notYet = !isItem && entry.available_from_week != null && currentWeek != null && currentWeek < entry.available_from_week
+          const blocked = (isItem && entry.can_request === false) || notYet
+          const disabled = isOut || blocked
+          const open = openId === entry.id
+          const canAfford = rp == null || currency !== 'RP' || rp >= cost
+          const needsConfirm = isFollowers || (section !== 'restricted')
+          const glyph = isItem ? categoryGlyphs[entry.use_category] || '物' : '人'
+          const npcKey = section === 'restricted' ? entry.acquisition_channel_id : null
+          const showNpc = npcKey != null && (index === 0 || pageEntries[index - 1].acquisition_channel_id !== npcKey)
+          const lastOfNpc = npcKey != null && (index === pageEntries.length - 1 || pageEntries[index + 1].acquisition_channel_id !== npcKey)
 
           return (
-            <article
-              className={`shop-card shop-card--${activeSection} ${isOut ? 'out' : ''} ${isSecretLocked ? 'locked' : ''}`}
-              key={entry.id}
-            >
-              <div className="shop-card__top">
-                <span className={`shop-kind ${activeSection === 'restricted' ? 'event' : ''}`}>
-                  {isItem
-                    ? isSpecialEvent
-                      ? 'เหตุการณ์พิเศษ'
-                      : activeSection === 'palace_stock'
-                      ? 'คลังหลวง'
-                      : activeSection === 'external_legal'
-                        ? 'จัดหานอกวัง'
-                        : entry.unlocked
-                          ? entry.acquisition_channel_name || 'รู้จัก NPC แล้ว'
-                          : 'ยังไม่รู้จัก NPC'
-                    : followerTypeLabels[entry.follower_type] || 'ผู้ติดตาม'}
-                </span>
-                {isItem && entry.is_limited && (
-                  <small>{isOut ? 'หมดแล้ว' : `คงเหลือ ${entry.stock_quantity}`}</small>
+            <div key={entry.id} className={npcKey != null ? `sp-grp${showNpc ? ' first' : ''}${lastOfNpc ? ' last' : ''}` : undefined}>
+              {showNpc && (
+                <div className="sp-npc">
+                  <span className="sp-npc__face">{String(entry.acquisition_channel_name || '?').slice(0, 1)}</span>
+                  <div><small className="sp-npc__from">ซื้อจาก</small><b>{entry.acquisition_channel_name}</b><small>{entry.acquisition_channel_role}</small></div>
+                  <span className="sp-npc__count">{pageEntries.filter((other) => other.acquisition_channel_id === npcKey).length} รายการ</span>
+                </div>
+              )}
+              <div className={`sp-row${open ? ' open' : ''}${disabled ? ' off' : ''}`}>
+                <button type="button" className="sp-head" aria-expanded={open}
+                  onClick={() => { setOpenId(open ? null : entry.id); setConfirmId(null) }}>
+                  <span className={`sp-g ${isItem ? entry.use_category || 'general' : 'person'}`}>{glyph}</span>
+                  <span className="sp-name">
+                    <b>{entry.name}</b>
+                    <span className="sp-tags">
+                      {isItem
+                        ? <span className="sp-tag">{categoryLabels[entry.use_category] || 'ทั่วไป'}</span>
+                        : <span className="sp-tag">{followerTypeLabels[entry.follower_type] || 'ผู้ติดตาม'}</span>}
+                      {notYet && <span className="sp-tag gold">เปิดรับสัปดาห์ที่ {entry.available_from_week}</span>}
+                      {isItem && entry.fulfillment_type === 'staff_request' && <span className="sp-tag gold">ทีมงานดำเนินเรื่อง</span>}
+                      {isItem && entry.acquisition_requires_roll && <span className="sp-tag gold">ต้องทอย</span>}
+                      {isItem && section === 'restricted' && entry.acquisition_risk_level > 1 && (
+                        <span className={`sp-tag ${riskClass(entry.acquisition_risk_level)}`}>เสี่ยง{riskLabel(entry.acquisition_risk_level)}</span>
+                      )}
+                      {isItem && entry.is_limited && <span className={`sp-tag${isOut ? ' risk-h' : ''}`}>{isOut ? 'หมดแล้ว' : `เหลือ ${entry.stock_quantity}`}</span>}
+                    </span>
+                  </span>
+                  <span className="sp-price">{formatNumber(cost)} <small>{currency}</small></span>
+                  <i className="sp-chev" aria-hidden="true">›</i>
+                </button>
+
+                {open && (
+                  <div className="sp-body">
+                    <p>{entry.description || 'ยังไม่มีคำบรรยาย'}</p>
+                    {isFollowers && entry.traits?.length > 0 && (
+                      <div className="sp-traits">
+                        {entry.traits.map((trait) => (
+                          <span key={trait.key} className={`sp-tag ${trait.kind === 'talent' ? 'good' : 'risk-h'}`}>
+                            {trait.kind === 'talent' ? '+' : '−'} {trait.label}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                    {isItem && section === 'external_legal' && (
+                      <p className="sp-note">{formatShopDeliveryWindow(entry.fulfillment_days_min, entry.fulfillment_days_max)}</p>
+                    )}
+                    {isItem && section === 'restricted' && entry.acquisition_risk_summary && (
+                      <p className="sp-note">{entry.acquisition_risk_summary}</p>
+                    )}
+
+                    {confirmId === entry.id ? (
+                      <div className="sp-confirm">
+                        <span>ยืนยัน{actionLabel(entry)} <b>{entry.name}</b> ใช้ {formatNumber(cost)} {currency}?</span>
+                        <button type="button" className="sp-btn solid" onClick={() => buy(entry)}>ยืนยัน</button>
+                        <button type="button" className="sp-btn" onClick={() => setConfirmId(null)}>ยกเลิก</button>
+                      </div>
+                    ) : (
+                      <div className="sp-acts">
+                        <button type="button" className="sp-btn solid" disabled={disabled || !canAfford}
+                          onClick={() => (needsConfirm ? setConfirmId(entry.id) : buy(entry))}>
+                          {isOut ? 'ของหมด' : notYet ? `เปิดรับสัปดาห์ที่ ${entry.available_from_week}` : blocked ? entry.action_label || 'ยังไม่ผ่านเงื่อนไข' : `${actionLabel(entry)} · ${formatNumber(cost)} ${currency}`}
+                        </button>
+                        {!disabled && !canAfford && <span className="sp-hint">RP ไม่พอ</span>}
+                        {!disabled && canAfford && rp != null && currency === 'RP' && <span className="sp-hint">เหลือ {formatNumber(rp - cost)} RP</span>}
+                        {!disabled && entry.acquisition_requires_roll && <span className="sp-hint">ทอยพลาดได้ RP คืน</span>}
+                      </div>
+                    )}
+                  </div>
                 )}
               </div>
-
-              <h3>{entry.name}</h3>
-              <p>{entry.description || 'ยังไม่มีรายละเอียด'}</p>
-
-              {!isItem && (
-                <div className="shop-talents">
-                  {entry.talents?.length ? (
-                    entry.talents.slice(0, 3).map((talent) => (
-                      <span
-                        key={talent.id || talent.talent_key}
-                        className={talent.modifier_percent < 0 ? 'negative' : 'positive'}
-                      >
-                        {talent.label || talent.talent_key}
-                        <b>
-                          {talent.modifier_percent > 0 ? '+' : ''}
-                          {talent.modifier_percent}%
-                        </b>
-                      </span>
-                    ))
-                  ) : (
-                    <small>ยังไม่ได้กำหนดความถนัด</small>
-                  )}
-                </div>
-              )}
-
-              {isItem && isSpecialEvent && (
-                <small className="fulfillment-note">เมื่อแลกสำเร็จ ทีมงานจะได้รับรายการเพื่อดำเนินเหตุการณ์ต่อ</small>
-              )}
-
-              {isItem && !isSpecialEvent && activeSection === 'palace_stock' && (
-                <small className="fulfillment-note">เบิกจากคลังส่วนกลางและบันทึกเข้าบัญชีตำหนัก</small>
-              )}
-
-              {isItem && !isSpecialEvent && activeSection === 'external_legal' && (
-                <small className="fulfillment-note">
-                  {formatShopDeliveryWindow(entry.fulfillment_days_min, entry.fulfillment_days_max)}
-                </small>
-              )}
-
-              {isItem && activeSection === 'restricted' && !entry.unlocked && (
-                <div className="secret-lock-note">
-                  <strong>ยังไม่รู้จัก NPC</strong>
-                  <span>ตามหาเบาะแสหรือสร้างความไว้วางใจกับ NPC ผ่านการโรลและอีเวนต์</span>
-                </div>
-              )}
-
-              {isItem && activeSection === 'restricted' && entry.unlocked && (
-                <div className="secret-channel-detail">
-                  <div>
-                    <span>NPC ผู้จัดหา</span>
-                    <strong>{entry.acquisition_channel_name}</strong>
-                  </div>
-                  <p>{entry.acquisition_channel_role}</p>
-                  {entry.acquisition_channel_access_reason && (
-                    <p>{entry.acquisition_channel_access_reason}</p>
-                  )}
-                  <span className="secret-risk">
-                    ความเสี่ยง {entry.acquisition_risk_level || 1}/5
-                  </span>
-                </div>
-              )}
-
-              <div className="shop-card__footer">
-                <strong>
-                  {isSecretLocked
-                    ? 'ยังไม่เปิดเผย'
-                    : <>{formatNumber(cost)} <em>{currencyLabel}</em></>}
-                </strong>
-                <button
-                  className="primary-button compact-button"
-                  type="button"
-                  disabled={isOut || isUnavailable}
-                  onClick={() => {
-                    if (isItem) onBuyItem?.(entry)
-                    else onBuyFollower?.(entry)
-                  }}
-                >
-                  {actionText}
-                </button>
-              </div>
-            </article>
+            </div>
           )
-        }) : (
-          <div className="empty-state shop-empty">
-            <strong>{currentSection.emptyTitle}</strong>
-            <p>{currentSection.emptyDescription}</p>
+        })}
+
+        {section === 'restricted' && unknownNpcCount > 0 && safePage === totalPages && (
+          <div className="sp-npc dim">
+            <span className="sp-npc__face">?</span>
+            <div><b>ผู้ติดต่อที่ยังไม่รู้จัก · {unknownNpcCount} คน</b><small>พบได้จากการสำรวจ เหตุการณ์ หรือการแนะนำ</small></div>
           </div>
         )}
-      </div>}
 
-      {entries.length > 0 && (
-        <footer className="shop-pagination">
-          <span>รายการที่ {formatNumber(rangeStart)}–{formatNumber(rangeEnd)} จาก {formatNumber(entries.length)}</span>
-          {totalPages > 1 && (
-          <div>
-            <button
-              type="button"
-              disabled={safePage === 1}
-              aria-label="หน้าก่อนหน้า"
-              onClick={() => setPage((current) => Math.max(1, current - 1))}
-            >
-              ‹
-            </button>
-            <strong>{safePage} / {totalPages}</strong>
-            <button
-              type="button"
-              disabled={safePage === totalPages}
-              aria-label="หน้าถัดไป"
-              onClick={() => setPage((current) => Math.min(totalPages, current + 1))}
-            >
-              ›
-            </button>
+        {!pageEntries.length && (section !== 'restricted' || knownNpcCount > 0) && (
+          <div className="sp-empty">
+            <strong>{sectionEntries.length ? 'ไม่พบรายการที่ค้นหา' : current.emptyTitle}</strong>
+            <p>{sectionEntries.length ? 'ลองเปลี่ยนคำค้นหรือหมวด' : current.emptyDescription}</p>
           </div>
-          )}
+        )}
+      </div>
+
+      {totalPages > 1 && (
+        <footer className="sp-pages">
+          <button type="button" aria-label="หน้าก่อนหน้า" disabled={safePage === 1}
+            onClick={() => { setPage(safePage - 1); setOpenId(null) }}>‹</button>
+          <span>{safePage} / {totalPages}</span>
+          <button type="button" aria-label="หน้าถัดไป" disabled={safePage === totalPages}
+            onClick={() => { setPage(safePage + 1); setOpenId(null) }}>›</button>
         </footer>
       )}
     </div>

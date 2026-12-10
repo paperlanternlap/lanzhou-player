@@ -1,162 +1,68 @@
-import { useMemo, useState } from 'react'
+import { followerTypeLabels } from './shop/shopConfig'
 
-const PAGE_SIZE = 5
-
-const statusLabels = {
-  idle: 'พร้อมรับภารกิจ',
-  exploring: 'กำลังสำรวจ',
-  unavailable: 'ยังไม่พร้อม',
-}
-
-export default function FollowerCard({
-  followers = [],
-  onExploreSelf,
-}) {
-  const [page, setPage] = useState(1)
-  const [activeFilter, setActiveFilter] = useState('all')
-
-  const filteredFollowers = useMemo(() => {
-    if (activeFilter === 'idle') {
-      return followers.filter((follower) => follower.status === 'idle')
-    }
-    if (activeFilter === 'exploring') {
-      return followers.filter((follower) => follower.status === 'exploring')
-    }
-    return followers
-  }, [activeFilter, followers])
-
-  const totalPages = Math.max(1, Math.ceil(filteredFollowers.length / PAGE_SIZE))
-  const safePage = Math.min(page, totalPages)
-  const paginatedFollowers = filteredFollowers.slice(
-    (safePage - 1) * PAGE_SIZE,
-    safePage * PAGE_SIZE,
-  )
-  const readyCount = followers.filter((follower) => follower.status === 'idle').length
-
-  function chooseFilter(filter) {
-    setActiveFilter(filter)
-    setPage(1)
-  }
+function FollowerRow({ follower }) {
+  const exploring = follower.status === 'exploring'
+  const mission = follower.activeMission
+  const hasProfile = follower.appearance || follower.personality || follower.daily_duty || follower.backstory || follower.description
 
   return (
-    <section className="panel follower-panel">
-      <div className="panel-heading follower-heading">
-        <div>
-          <span className="eyebrow">จัดการภารกิจ</span>
-          <h2>ผู้ติดตาม <small>{followers.length} คน</small></h2>
-        </div>
-        <button className="primary-button compact-button exploration-entry-button" type="button" onClick={onExploreSelf}>
-          ออกสำรวจ
-        </button>
+    <details className={`fl-row${exploring ? ' is-away' : ''}`}>
+      <summary>
+        <span className="fl-face">
+          {follower.avatar_url
+            ? <img src={follower.avatar_url} alt="" loading="lazy" decoding="async" />
+            : <span>{follower.name?.slice(0, 2) || 'ผ'}</span>}
+        </span>
+        <span className="fl-name">
+          <b>{follower.name}</b>
+          <small>{followerTypeLabels[follower.follower_type] || follower.follower_type || 'ผู้ติดตาม'}</small>
+        </span>
+        <span className="fl-traits">
+          {follower.traits?.map((trait) => (
+            <span key={trait.key} className={`fl-chip ${trait.kind}`} title={trait.gm_hint}>{trait.label}</span>
+          ))}
+        </span>
+        <span className="fl-end">
+          {exploring && <span className="fl-away">สำรวจอยู่{mission?.destination ? ` · ${mission.destination}` : ''}</span>}
+          <i aria-hidden="true">›</i>
+        </span>
+      </summary>
+      <div className="fl-profile">
+        {!hasProfile && <p>ยังไม่มีประวัติ</p>}
+        {follower.description && <p>{follower.description}</p>}
+        {follower.appearance && <p><b>รูปลักษณ์</b> {follower.appearance}</p>}
+        {follower.personality && <p><b>นิสัย</b> {follower.personality}</p>}
+        {follower.daily_duty && <p><b>งานประจำวัน</b> {follower.daily_duty}</p>}
+        {follower.backstory && <p><b>ความเป็นมา</b> {follower.backstory}</p>}
       </div>
+    </details>
+  )
+}
 
-      <div className="segmented-control" aria-label="กรองผู้ติดตาม">
-        {[
-          ['all', 'ทั้งหมด', followers.length],
-          ['idle', 'พร้อมส่ง', readyCount],
-          ['exploring', 'กำลังสำรวจ', followers.length - readyCount],
-        ].map(([id, label, count]) => (
-          <button
-            key={id}
-            type="button"
-            className={activeFilter === id ? 'active' : ''}
-            onClick={() => chooseFilter(id)}
-          >
-            {label} <span>{count}</span>
-          </button>
-        ))}
-      </div>
+export default function FollowerCard({ followers = [], onExplore }) {
+  const retinue = followers.filter((follower) => follower.source === 'retinue')
+  const own = followers.filter((follower) => follower.source !== 'retinue')
+  const groups = [
+    ['ผู้ติดตามประจำตำแหน่ง · วังจัดให้', retinue],
+    ['รับเข้าตำหนักเอง', own],
+  ].filter(([, list]) => list.length)
 
-      <div className="follower-list">
-        {paginatedFollowers.length ? paginatedFollowers.map((follower) => {
-          const isExploring = follower.status === 'exploring'
-          const mission = follower.activeMission
-          return (
-            <article className="follower-row" key={follower.id}>
-              <div className="follower-avatar">
-                {follower.avatar_url ? (
-                  <img src={follower.avatar_url} alt="" loading="lazy" decoding="async" />
-                ) : (
-                  <span>{follower.name?.slice(0, 1) || 'ผ'}</span>
-                )}
-              </div>
-              <div className="follower-copy">
-                <div className="follower-title">
-                  <h3>{follower.name}</h3>
-                  <span className={`status-pill ${isExploring ? 'busy' : 'ready'}`}>
-                    {statusLabels[follower.status] || follower.status}
-                  </span>
-                </div>
-                <p>
-                  {mission
-                    ? `สำรวจ ${mission.destination}${mission.objective ? ` · ${mission.objective}` : ''}`
-                    : follower.description || 'ยังไม่มีรายละเอียด'}
-                </p>
-                <div className="follower-skill">
-                  {follower.talents?.length ? (
-                    <>
-                      <span>{follower.talents[0].label || follower.talents[0].talent_key}</span>
-                      <b>
-                        {follower.talents[0].modifier_percent > 0 ? '+' : ''}
-                        {follower.talents[0].modifier_percent}%
-                      </b>
-                    </>
-                  ) : (
-                    <>
-                      <span>{follower.traits?.length ? 'ทักษะ / ข้อเสีย' : 'ยังไม่ได้กำหนด Talent'}</span>
-                    </>
-                  )}
-                </div>
-                {follower.traits?.length > 0 && (
-                  <div className="follower-traits">
-                    {follower.traits.map((trait) => (
-                      <span key={trait.key} className={`follower-trait ${trait.kind}`} title={trait.gm_hint}>
-                        {trait.kind === 'talent' ? '+' : '−'} {trait.label}
-                      </span>
-                    ))}
-                  </div>
-                )}
-                {(follower.appearance || follower.personality || follower.daily_duty || follower.backstory) && (
-                  <details className="follower-profile">
-                    <summary>ประวัติผู้ติดตาม</summary>
-                    {follower.appearance && <p><b>รูปลักษณ์</b> {follower.appearance}</p>}
-                    {follower.personality && <p><b>นิสัย</b> {follower.personality}</p>}
-                    {follower.daily_duty && <p><b>งานประจำวัน</b> {follower.daily_duty}</p>}
-                    {follower.backstory && <p><b>ความเป็นมา</b> {follower.backstory}</p>}
-                  </details>
-                )}
-              </div>
-            </article>
-          )
-        }) : (
-          <div className="empty-state">
-            <strong>ไม่มีผู้ติดตามในรายการนี้</strong>
-            <span>{followers.length ? 'ลองเลือกตัวกรองอื่น' : 'เมื่อมีผู้ติดตาม กดออกสำรวจเพื่อเลือกผู้ติดตามและจุดหมายบนแผนที่'}</span>
+  return (
+    <section className="pv-section">
+      <div className="pv-head"><span className="pv-mark" aria-hidden="true">人</span><h2>คนของตำหนัก</h2><small>{followers.length} คน</small></div>
+      <div className="pv-panel">
+        {groups.length ? groups.map(([label, list]) => (
+          <div key={label}>
+            <div className="fl-group">{label}</div>
+            {list.map((follower) => <FollowerRow key={follower.id} follower={follower} />)}
           </div>
+        )) : (
+          <div className="pv-empty"><b>ยังไม่มีผู้ติดตาม</b><span>รับผู้ติดตามได้ที่โรงเบิกหลวง</span></div>
+        )}
+        {followers.length > 0 && (
+          <p className="fl-foot">กดที่ผู้ติดตามเพื่อดูประวัติ · ส่งสำรวจได้ที่ <button type="button" onClick={onExplore}>ออกสำรวจ ›</button></p>
         )}
       </div>
-
-      {totalPages > 1 && (
-        <div className="pagination">
-          <button
-            type="button"
-            disabled={safePage === 1}
-            onClick={() => setPage((current) => Math.max(1, current - 1))}
-            aria-label="หน้าก่อนหน้า"
-          >
-            ‹
-          </button>
-          <span>{safePage} / {totalPages}</span>
-          <button
-            type="button"
-            disabled={safePage === totalPages}
-            onClick={() => setPage((current) => Math.min(totalPages, current + 1))}
-            aria-label="หน้าถัดไป"
-          >
-            ›
-          </button>
-        </div>
-      )}
     </section>
   )
 }

@@ -82,10 +82,10 @@ export default function FollowerMissionModal({
         result.error.message?.includes('already on a mission')
             ? 'ผู้ติดตามคนนี้กำลังทำภารกิจอยู่'
             : result.error.message?.includes('cannot access')
-              ? 'ผู้ติดตามคนนี้ไม่มีสิทธิ์เข้าถึงพื้นที่ดังกล่าว'
+              ? 'ขออภัย ผู้ติดตามผู้นี้ไม่อาจเข้าที่นี่'
             : result.error.message?.includes('location')
-              ? 'พื้นที่นี้ยังไม่พร้อมใช้งาน กรุณาเลือกพื้นที่ใหม่'
-              : 'ส่งสำรวจไม่สำเร็จ กรุณาลองอีกครั้ง',
+              ? 'ที่นี่ยังไม่เปิด โปรดเลือกที่อื่น'
+              : 'ขออภัย ส่งสำรวจไม่สำเร็จ โปรดลองใหม่อีกคราเถิด',
       )
     }
   }
@@ -93,7 +93,7 @@ export default function FollowerMissionModal({
   return (
     <div className="modal-backdrop" onMouseDown={onClose}>
       <section
-        className="dialog mission-dialog"
+        className="dialog mission-dialog pv-legacy"
         role="dialog"
         aria-modal="true"
         aria-labelledby="mission-dialog-title"
@@ -120,7 +120,7 @@ export default function FollowerMissionModal({
             <strong>{follower.name}</strong>
             <span>
               เข้าถึงได้ {preparedLocations.length} พื้นที่ ·{' '}
-              {(follower.talents || []).length} Talent
+              {(follower.talents || []).length} ทักษะ
             </span>
           </div>
         </div>
@@ -152,7 +152,7 @@ export default function FollowerMissionModal({
           {!preparedLocations.length && (
             <div className="mission-access-empty">
               <strong>ยังส่งสำรวจไม่ได้</strong>
-              <span>ให้สต๊าฟเพิ่มพื้นที่เข้าถึงในข้อมูลผู้ติดตามก่อน</span>
+              <span>โปรดแจ้งทีมงานให้กำหนดที่ที่ผู้ติดตามผู้นี้ไปได้</span>
             </div>
           )}
 
@@ -177,7 +177,7 @@ export default function FollowerMissionModal({
                   {selectedLocation.suitability.successChance}%
                 </strong>
                 <small>
-                  พื้นฐาน {selectedLocation.suitability.baseChance}% · Talent{' '}
+                  พื้นฐาน {selectedLocation.suitability.baseChance}% · ทักษะ{' '}
                   {selectedLocation.suitability.score > 0 ? '+' : ''}
                   {selectedLocation.suitability.score}%
                 </small>
@@ -197,7 +197,7 @@ export default function FollowerMissionModal({
                     </span>
                   ))
                 ) : (
-                  <small>ไม่มี Talent ที่ได้เปรียบหรือเสียเปรียบในพื้นที่นี้</small>
+                  <small>ไม่มีทักษะที่ได้เปรียบหรือเสียเปรียบ ณ ที่นี้</small>
                 )}
               </div>
             </div>
@@ -213,7 +213,7 @@ export default function FollowerMissionModal({
             />
           </label>
           <p className="form-hint">
-            เปอร์เซ็นต์เป็นข้อมูลช่วยสต๊าฟสรุปผล ไม่ได้รับประกันว่าจะสำเร็จหรือได้รางวัล
+            ตัวเลขนี้เป็นเพียงโอกาสโดยประมาณ ไม่ได้รับประกันผล
           </p>
           {error && <p className="form-error">{error}</p>}
           <div className="form-actions">

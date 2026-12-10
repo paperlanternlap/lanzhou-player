@@ -1,4 +1,4 @@
-export const SHOP_PAGE_SIZE = 4
+export const SHOP_PAGE_SIZE = 6
 
 export const followerTypeLabels = {
   close_maid: 'นางกำนัลใกล้ชิด',
@@ -31,16 +31,16 @@ export const followerTypeLabels = {
 export const shopSections = [
   {
     id: 'palace_stock',
-    label: 'ของในคลัง',
+    label: 'คลังหลวง',
     eyebrow: 'คลังหลวง',
     title: 'เบิกของจากคลัง',
     description: 'ของใช้และยาสามัญ เบิกแล้วเข้าคลังตัวละครทันที',
     emptyTitle: 'ขณะนี้ยังไม่มีรายการให้เบิก',
-    emptyDescription: 'ลองดูหมวดอื่น หรือกลับมาตรวจสอบอีกครั้งหลังทีมงานอัปเดตคลัง',
+    emptyDescription: 'โปรดดูหมวดอื่น หรือกลับมาใหม่ในภายหลัง',
   },
   {
     id: 'external_legal',
-    label: 'สั่งนอกวัง',
+    label: 'ตลาดนอกวัง',
     eyebrow: 'ของสั่ง',
     title: 'สั่งของจากนอกวัง',
     description: 'ชำระแต้มแล้วรอรับตามเวลาที่ระบุในแต่ละรายการ',
@@ -48,20 +48,11 @@ export const shopSections = [
     emptyDescription: 'ลองดูหมวดอื่น หรือกลับมาตรวจสอบอีกครั้งเมื่อมีรายการใหม่',
   },
   {
-    id: 'restricted',
-    label: 'ผู้ติดต่อ',
-    eyebrow: 'ผู้ติดต่อ',
-    title: 'ซื้อผ่านผู้ติดต่อ',
-    description: 'เลือกผู้ติดต่อเพื่อดูสิ่งของที่จัดหาได้ บางรายการอาจต้องเจรจา',
-    emptyTitle: 'ผู้ติดต่อนี้ยังไม่มีรายการให้ซื้อ',
-    emptyDescription: 'ลองเลือกผู้ติดต่อคนอื่น หรือกลับมาตรวจสอบอีกครั้งเมื่อมีรายการใหม่',
-  },
-  {
     id: 'followers',
-    label: 'ผู้ติดตาม',
+    label: 'รับผู้ติดตาม',
     eyebrow: 'คนว่าง',
     title: 'รับเข้าตำหนัก',
-    description: 'ดูหน้าที่และความถนัดก่อนใช้ RP รับเข้าตำหนัก',
+    description: 'โปรดพิจารณาทักษะและข้อเสียก่อนรับเข้าตำหนัก',
     emptyTitle: 'ขณะนี้ยังไม่มีผู้ติดตามที่เปิดรับ',
     emptyDescription: 'กลับมาตรวจสอบอีกครั้งเมื่อมีผู้ติดตามรายใหม่เปิดรับเข้าตำหนัก',
   },

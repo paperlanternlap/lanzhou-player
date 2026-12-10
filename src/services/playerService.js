@@ -2,12 +2,12 @@ import { supabase } from '../supabase'
 
 const TALENT_RELATION_ERRORS = ['follower_talents']
 const FOLLOWER_FIELDS = `
-  id, name, description, avatar_url, status, cost, active, follower_type,
-  owner_character_id, access_areas, weekly_mission_limit, appearance, personality, daily_duty, backstory,
+  id, name, description, avatar_url, status, cost, active, follower_type, source,
+  owner_character_id, available_from_week, access_areas, weekly_mission_limit, appearance, personality, daily_duty, backstory,
   talents:follower_talents(id, talent_key, label, modifier_percent)
 `
 const FOLLOWER_FIELDS_WITHOUT_TALENTS =
-  'id, name, description, avatar_url, status, cost, active, follower_type, owner_character_id, access_areas, weekly_mission_limit, appearance, personality, daily_duty, backstory'
+  'id, name, description, avatar_url, status, cost, active, follower_type, source, owner_character_id, available_from_week, access_areas, weekly_mission_limit, appearance, personality, daily_duty, backstory'
 const rankRequirementCache = new Map()
 
 function isMissingTalentRelation(error) {
@@ -273,4 +273,16 @@ export function acknowledgeRole(characterId, submissionId) {
 
 export function promotePlayerCharacter(characterId) {
   return supabase.rpc('promote_character_player', { p_character_id: characterId })
+}
+
+export function getItemUseRequests(characterId) {
+  return supabase.rpc('get_player_item_use_requests', { p_character_id: characterId })
+}
+
+export function getPlayerContacts(characterId) {
+  return supabase.rpc('get_player_contacts', { p_character_id: characterId })
+}
+
+export function getCurrentWeek() {
+  return supabase.rpc('get_current_week')
 }

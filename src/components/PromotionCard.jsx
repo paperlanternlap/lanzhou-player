@@ -24,8 +24,8 @@ export default function PromotionCard({ character, onPromote }) {
 
       {promotionLocked ? (
         <div className="promotion-locked">
-          <strong>ระงับสิทธิ์เลื่อนขั้นตามระบบโปรดปราน</strong>
-          <span>{character?.promotion_lock_reason || 'การเปลี่ยนตำแหน่งครั้งต่อไปต้องได้รับพระราชโองการหรือการอนุมัติจากแม่งาน'}</span>
+          <strong>ถูกระงับการเลื่อนขั้น</strong>
+          <span>{character?.promotion_lock_reason || 'การเปลี่ยนตำแหน่งครั้งต่อไปต้องมีพระราชโองการหรือได้รับอนุมัติจากทีมงาน'}</span>
         </div>
       ) : nextPosition ? (
         <>
@@ -48,7 +48,7 @@ export default function PromotionCard({ character, onPromote }) {
           )}
         </>
       ) : (
-        <p className="empty-copy">ตำแหน่งนี้เป็นตำแหน่งสูงสุดแล้ว</p>
+        <p className="empty-copy">ตำแหน่งนี้สูงสุดแล้ว</p>
       )}
     </section>
   )

@@ -15,8 +15,8 @@ export default function PointCard({ character, onOpenExchange, onOpenFavorExchan
             <span>โปรดปราน</span>
             <button
               type="button"
-              aria-label="แลก RP เป็นโปรดปราน"
-              title="แลก RP เป็นโปรดปราน"
+              aria-label="ถวายผลงาน"
+              title="ถวายผลงาน"
               onClick={() => onOpenFavorExchange?.()}
             >
               <span aria-hidden="true">+</span>
@@ -26,7 +26,7 @@ export default function PointCard({ character, onOpenExchange, onOpenFavorExchan
         </div>
       </div>
       <button className="primary-button shop-button" type="button" onClick={() => onOpenExchange?.()}>
-        เบิกของและว่าจ้าง
+        โรงเบิกหลวง
       </button>
     </section>
   )

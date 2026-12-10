@@ -32,7 +32,7 @@ export default function ItemTransferModal({
       )
       setSearching(false)
       if (searchError) {
-        setError('ค้นหาผู้รับไม่สำเร็จ กรุณาลองอีกครั้ง')
+        setError('ขออภัย ค้นหาไม่สำเร็จ โปรดลองใหม่อีกคราเถิด')
         setResults([])
         return
       }
@@ -59,10 +59,10 @@ export default function ItemTransferModal({
     if (transferError) {
       setError(
         transferError.message?.includes('Insufficient')
-          ? 'จำนวนไอเท็มในคลังไม่เพียงพอ กรุณารีเฟรชหน้า'
+          ? 'สิ่งของในคลังไม่พอ โปรดรีเฟรชหน้า'
           : transferError.message?.includes('not transferable')
-            ? 'ไอเท็มชิ้นนี้ไม่สามารถโอนได้'
-            : 'โอนไอเท็มไม่สำเร็จ กรุณาลองอีกครั้ง',
+            ? 'ขออภัย สิ่งของชิ้นนี้ไม่อาจมอบแก่ผู้อื่น'
+            : 'ขออภัย มอบสิ่งของไม่สำเร็จ โปรดลองใหม่อีกคราเถิด',
       )
       return
     }
@@ -70,104 +70,61 @@ export default function ItemTransferModal({
     await onTransferred?.()
   }
 
+  const available = Number(item.quantity || 0)
+  const avatar = (character) => (
+    <span className="recipient-avatar">
+      {character.avatar_url ? <img src={character.avatar_url} alt="" loading="lazy" decoding="async" /> : character.character_name?.slice(0, 1)}
+    </span>
+  )
+
   return (
     <div className="modal-backdrop transfer-backdrop" onMouseDown={onClose}>
-      <section
-        className="dialog transfer-dialog"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="transfer-title"
-        onMouseDown={(event) => event.stopPropagation()}
-      >
-        <button className="dialog-close" type="button" aria-label="ปิด" onClick={onClose}>
-          ×
-        </button>
-
-        <span className="eyebrow">ส่งไอเท็มให้ผู้เล่น</span>
-        <h2 id="transfer-title">{item.item_name ?? item.name}</h2>
-        <p className="dialog-intro">มีในคลัง {item.quantity} ชิ้น</p>
+      <section className="dialog pv-legacy pv-confirm pv-give" role="dialog" aria-modal="true" aria-labelledby="transfer-title"
+        onMouseDown={(event) => event.stopPropagation()}>
+        <h2 id="transfer-title">มอบ {item.item_name ?? item.name}</h2>
+        <p className="dialog-intro">มอบแล้วเรียกคืนไม่ได้</p>
 
         <form onSubmit={submit}>
-          <label>
-            ค้นหาตัวละครหรือ Username
-            <input
-              autoFocus
-              value={query}
-              placeholder="พิมพ์อย่างน้อย 2 ตัวอักษร"
-              onChange={(event) => {
-                setQuery(event.target.value)
-                setSelected(null)
-                setResults([])
-                setError('')
-              }}
-            />
-          </label>
-
-          <div className="recipient-results">
-            {searching && <p className="recipient-message">กำลังค้นหา...</p>}
-            {!searching && query.trim().length >= 2 && !results.length && (
-              <p className="recipient-message">ไม่พบตัวละครที่ค้นหา</p>
-            )}
-            {results.map((character) => (
-              <button
-                key={character.id}
-                type="button"
-                className={`recipient-option ${selected?.id === character.id ? 'selected' : ''}`}
-                onClick={() => setSelected(character)}
-              >
-                <span className="recipient-avatar">
-                  {character.avatar_url ? (
-                    <img src={character.avatar_url} alt="" loading="lazy" decoding="async" />
-                  ) : (
-                    character.character_name?.slice(0, 1)
-                  )}
-                </span>
-                <span>
-                  <strong>{character.character_name}</strong>
-                  <small>
-                    {[character.player_name, character.username && `@${character.username}`, character.position]
-                      .filter(Boolean)
-                      .join(' · ')}
-                  </small>
-                </span>
-                <i>{selected?.id === character.id ? 'เลือกแล้ว' : 'เลือก'}</i>
-              </button>
-            ))}
-          </div>
-
-          {selected && (
-            <div className="transfer-confirmation">
-              <div>
-                <span>ผู้รับ</span>
-                <strong>{selected.character_name}</strong>
-                <small>{selected.username ? `@${selected.username}` : selected.player_name}</small>
-              </div>
-              <label>
-                จำนวน
-                <input
-                  type="number"
-                  min="1"
-                  max={item.quantity}
-                  value={quantity}
-                  onChange={(event) => setQuantity(Number(event.target.value))}
-                />
-              </label>
+          {selected ? (
+            <div className="pv-give__picked">
+              {avatar(selected)}
+              <span><strong>{selected.character_name}</strong>{selected.position && <small>{selected.position}</small>}</span>
+              <button type="button" onClick={() => setSelected(null)}>เปลี่ยน</button>
+            </div>
+          ) : (
+            <div className="pv-give__search">
+              <input autoFocus value={query} placeholder="ค้นหาชื่อตัวละครผู้รับ…" aria-label="ค้นหาผู้รับ"
+                onChange={(event) => { setQuery(event.target.value); setResults([]); setError('') }} />
+              {(searching || query.trim().length >= 2) && (
+                <div className="pv-give__results">
+                  {searching && <p>กำลังค้นหา…</p>}
+                  {!searching && !results.length && <p>ไม่พบตัวละครนี้</p>}
+                  {results.map((character) => (
+                    <button key={character.id} type="button" onClick={() => setSelected(character)}>
+                      {avatar(character)}
+                      <span><strong>{character.character_name}</strong>{character.position && <small>{character.position}</small>}</span>
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
           )}
 
-          <p className="form-hint">ตรวจสอบชื่อผู้รับให้ถูกต้อง เมื่อยืนยันแล้วไม่สามารถยกเลิกเองได้</p>
-          {error && <p className="form-error">{error}</p>}
+          {available > 1 && (
+            <div className="pv-stepper" role="group" aria-label="จำนวนที่จะมอบ">
+              <button type="button" aria-label="ลด" disabled={quantity <= 1} onClick={() => setQuantity(quantity - 1)}>−</button>
+              <b>{quantity}</b>
+              <button type="button" aria-label="เพิ่ม" disabled={quantity >= available} onClick={() => setQuantity(quantity + 1)}>+</button>
+              <button type="button" className={`pv-stepper__all${quantity === available ? ' on' : ''}`} onClick={() => setQuantity(available)}>ทั้งหมด ({available})</button>
+            </div>
+          )}
+
+          {error && <p className="form-error" role="alert">{error}</p>}
 
           <div className="form-actions">
-            <button className="secondary-button" type="button" onClick={onClose}>
-              ยกเลิก
-            </button>
-            <button
-              className="primary-button"
-              type="submit"
-              disabled={!selected || submitting || quantity < 1 || quantity > item.quantity}
-            >
-              {submitting ? 'กำลังส่ง...' : 'ยืนยันการส่ง'}
+            <button className="secondary-button" type="button" onClick={onClose}>ยกเลิก</button>
+            <button className="primary-button" type="submit" disabled={!selected || submitting || quantity < 1 || quantity > available}>
+              {submitting ? 'กำลังมอบ…' : available > 1 ? `มอบ ${quantity} ชิ้น` : 'มอบ'}
             </button>
           </div>
         </form>

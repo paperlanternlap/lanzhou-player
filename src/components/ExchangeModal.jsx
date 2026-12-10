@@ -98,7 +98,7 @@ export default function ExchangeModal({
                         `${talent.label || talent.talent_key} ${talent.modifier_percent > 0 ? '+' : ''}${talent.modifier_percent}%`
                       )
                       .join(' · ')
-                    : 'ยังไม่ได้กำหนด Talent'}
+                    : 'ยังไม่ได้ระบุทักษะ'}
                 </div>
                 <div>ราคา {follower.cost} RP</div>
                 <button

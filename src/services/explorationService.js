@@ -22,11 +22,11 @@ export function startMapExploration({ characterId, followerId, locationId, reque
 }
 
 export function explorationError(error) {
-  if (error?.code === 'PGRST202') return 'ระบบรับงานสำรวจยังไม่เปิดใช้งาน กรุณาติดต่อทีมงาน'
+  if (error?.code === 'PGRST202') return 'ขออภัย ยังไม่อาจออกสำรวจได้ในยามนี้ โปรดแจ้งทีมงาน'
   const message = error?.message || ''
-  if (message.includes('Daily exploration used')) return 'วันนี้สำรวจไปแล้ว รอบใหม่เริ่มหลัง 22:00 น.'
-  if (message.includes('already') || message.includes('active exploration')) return 'คนที่เลือกมีภารกิจค้างอยู่ กรุณารอผลก่อน'
-  if (message.includes('access')) return 'ยังไม่ได้รับสิทธิ์เข้าสำรวจพื้นที่นี้'
-  if (message.includes('available') || message.includes('idle')) return 'สถานที่หรือผู้ติดตามไม่พร้อม กรุณาโหลดข้อมูลใหม่'
-  return 'ส่งสำรวจไม่สำเร็จ กรุณาลองใหม่'
+  if (message.includes('Daily exploration used')) return 'วันนี้ออกสำรวจแล้ว รอบใหม่เริ่มหลังยามไฮ่ (22:00 น.)'
+  if (message.includes('already') || message.includes('active exploration')) return 'ผู้นี้ยังรอผลการสำรวจครั้งก่อนอยู่'
+  if (message.includes('access')) return 'ท่านยังไม่มีสิทธิ์เข้าที่นี่'
+  if (message.includes('available') || message.includes('idle')) return 'ที่หมายหรือผู้ติดตามยังไม่พร้อม โปรดรีเฟรชหน้า'
+  return 'ขออภัย ส่งสำรวจไม่สำเร็จ โปรดลองใหม่อีกคราเถิด'
 }

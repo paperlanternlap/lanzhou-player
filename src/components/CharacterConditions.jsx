@@ -10,9 +10,9 @@ export default function CharacterConditions({ characterId }) {
       try {
         const { data, error: loadError } = await supabase.rpc('get_character_conditions', { p_character_id: characterId })
         if (!active) return
-        if (loadError) setError('โหลดสถานะไม่ได้ กรุณาลองใหม่หรือติดต่อสต๊าฟ')
+        if (loadError) setError('ขออภัย ไม่อาจเปิดสถานะได้ โปรดลองใหม่อีกคราเถิด')
         else { setRecord(data); setError('') }
-      } catch { if (active) setError('เชื่อมต่อไม่ได้ กรุณาลองใหม่') }
+      } catch { if (active) setError('ขออภัย การติดต่อขัดข้อง โปรดลองใหม่อีกคราเถิด') }
     }, 0)
     return () => { active = false; clearTimeout(timer) }
   }, [characterId])

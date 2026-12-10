@@ -1,77 +1,48 @@
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 
-const PAGE_SIZE = 7
+// ข้อความจากประวัติในฐานข้อมูลยังใช้คำเก่า แปลงตอนแสดงผล
+function toPalaceWords(text) {
+  return String(text ?? '')
+    .replace(/\bFavor\b/g, 'โปรดปราน')
+    .replace(/ไอเท็ม/g, 'สิ่งของ')
+    .replace(/อนุมัติโรล/g, 'ทีมงานตรวจผลงานแล้ว')
+}
+
+const SHORT_COUNT = 5
 
 function formatDate(value) {
   if (!value) return ''
-  return new Intl.DateTimeFormat('th-TH', {
-    day: 'numeric',
-    month: 'short',
-    hour: '2-digit',
-    minute: '2-digit',
-  }).format(new Date(value))
+  return new Intl.DateTimeFormat('th-TH', { day: 'numeric', month: 'short' }).format(new Date(value))
 }
 
 export default function ActivityCard({ activities = [] }) {
-  const [page, setPage] = useState(1)
-  const totalPages = Math.max(1, Math.ceil(activities.length / PAGE_SIZE))
-  const safePage = Math.min(page, totalPages)
-  const pagedActivities = useMemo(() => {
-    const startIndex = (safePage - 1) * PAGE_SIZE
-    return activities.slice(startIndex, startIndex + PAGE_SIZE)
-  }, [activities, safePage])
+  const [expanded, setExpanded] = useState(false)
+  const shown = expanded ? activities : activities.slice(0, SHORT_COUNT)
 
   return (
-    <section className="panel activity-panel">
-      <div className="panel-heading">
-        <div>
-          <span className="eyebrow">ความเคลื่อนไหว</span>
-          <h2>กิจกรรมล่าสุด</h2>
-        </div>
-        <span className="soft-badge">{activities.length}</span>
-      </div>
-
-      <div className="activity-list">
-        {pagedActivities.length ? pagedActivities.map((activity) => (
-          <article className="activity-row" key={activity.id}>
-            <span className={`activity-dot ${activity.type || ''}`} />
-            <div>
-              <h3>{activity.action ?? activity.title}</h3>
-              {(activity.value ?? activity.result) && (
-                <p>{activity.value ?? activity.result}</p>
-              )}
-            </div>
-            <time>{formatDate(activity.created_at)}</time>
-          </article>
-        )) : (
-          <div className="empty-state">
-            <strong>ยังไม่มีกิจกรรม</strong>
-            <span>รายการล่าสุดจะปรากฏที่นี่</span>
-          </div>
+    <section className="pv-section">
+      <div className="pv-head">
+        <span className="pv-mark" aria-hidden="true">記</span><h2>บันทึก</h2>
+        {activities.length > SHORT_COUNT && (
+          <button type="button" className="pv-more" onClick={() => setExpanded((value) => !value)}>
+            {expanded ? 'ย่อ ‹' : 'ดูทั้งหมด ›'}
+          </button>
         )}
       </div>
-
-      {totalPages > 1 && (
-        <div className="pagination">
-          <button
-            type="button"
-            disabled={safePage === 1}
-            onClick={() => setPage((current) => Math.max(1, current - 1))}
-            aria-label="หน้าก่อนหน้า"
-          >
-            ‹
-          </button>
-          <span>{safePage} / {totalPages}</span>
-          <button
-            type="button"
-            disabled={safePage === totalPages}
-            onClick={() => setPage((current) => Math.min(totalPages, current + 1))}
-            aria-label="หน้าถัดไป"
-          >
-            ›
-          </button>
-        </div>
-      )}
+      <div className="pv-panel">
+        {shown.length ? shown.map((activity) => {
+          const title = toPalaceWords(activity.action ?? activity.title)
+          const detail = toPalaceWords(activity.value ?? activity.result)
+          return (
+            <div className="lg-row" key={activity.id}>
+              <time>{formatDate(activity.created_at)}</time>
+              <span>{title}{detail ? ` · ${detail}` : ''}</span>
+            </div>
+          )
+        }) : (
+          <div className="pv-empty"><b>ยังไม่มีบันทึก</b><span>ความเคลื่อนไหวในตำหนักจะบันทึกไว้ที่นี่</span></div>
+        )}
+      </div>
     </section>
   )
 }

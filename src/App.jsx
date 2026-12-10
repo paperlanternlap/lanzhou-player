@@ -1,14 +1,14 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { Navigate, Route, Routes, useNavigate } from 'react-router-dom'
-import ActivityCard from './components/ActivityCard'
-import AcquisitionStatusCard from './components/AcquisitionStatusCard'
+import ExplorationResultsCard from './components/ExplorationResultsCard'
 import FollowerCard from './components/FollowerCard'
 import InventoryCard from './components/InventoryCard'
-import PointCard from './components/PointCard'
-import ProfileCard from './components/ProfileCard'
-import PromotionCard from './components/PromotionCard'
+import PalaceHero from './components/PalaceHero'
+import RequestsCard from './components/RequestsCard'
 import RoleSubmissionCard from './components/RoleSubmissionCard'
 import { useAuth } from './hooks/useAuth'
+import { getExplorationHistory } from './services/explorationService'
+import { countUnreadResults, onSeenChange } from './utils/explorationSeen'
 import DashboardLayout from './layouts/DashboardLayout'
 import Login from './pages/Login'
 import {
@@ -20,6 +20,7 @@ import {
   getAcquisitionRequests,
   getCharacterChoices,
   getItemCatalog,
+  getItemUseRequests,
   getPlayerActivities,
   getPlayerCharacter,
   getPlayerFollowers,
@@ -27,6 +28,8 @@ import {
   getPlayerRoleSubmissions,
   getRankRequirement,
   getShopFollowers,
+  getPlayerContacts,
+  getCurrentWeek,
   promotePlayerCharacter,
   purchaseCatalogItem,
   purchaseFollower,
@@ -34,15 +37,20 @@ import {
   submitRole,
 } from './services/playerService'
 import './pages/exploration.css'
+import './styles/palace-v4.css'
 
 const FavorExchangeModal = lazy(() => import('./components/FavorExchangeModal'))
 const Exploration = lazy(() => import('./pages/Exploration'))
+const LogDialog = lazy(() => import('./components/LogDialog'))
 const ItemDetailModal = lazy(() => import('./components/ItemDetailModal'))
 const ItemTransferModal = lazy(() => import('./components/ItemTransferModal'))
 const DiscardItemModal = lazy(() => import('./components/DiscardItemModal'))
 const NpcPurchaseRollModal = lazy(() => import('./components/NpcPurchaseRollModal'))
 const SealDecree = lazy(() => import('./components/SealDecree'))
+import Toaster from './components/Toaster'
+import { toast } from './utils/toast'
 const ShopDialog = lazy(() => import('./components/ShopDialog'))
+const ContactDialog = lazy(() => import('./components/ContactDialog'))
 
 function App() {
   const { characterId, logout } = useAuth()
@@ -55,10 +63,18 @@ function App() {
   const [activities, setActivities] = useState([])
   const [roleSubmissions, setRoleSubmissions] = useState([])
   const [submittingRole, setSubmittingRole] = useState(false)
+  const [roleFormRequest, setRoleFormRequest] = useState(null)
   const [followers, setFollowers] = useState([])
+  const [explorations, setExplorations] = useState([])
+  const [showLog, setShowLog] = useState(false)
+  const [seenVersion, setSeenVersion] = useState(0)
+  useEffect(() => onSeenChange(() => setSeenVersion((value) => value + 1)), [])
+  const unreadResults = seenVersion >= 0 ? countUnreadResults(explorations) : 0
+  const [explorationTab, setExplorationTab] = useState(null)
   const [shopFollowers, setShopFollowers] = useState([])
   const [shopItems, setShopItems] = useState([])
   const [acquisitionRequests, setAcquisitionRequests] = useState([])
+  const [itemUseRequests, setItemUseRequests] = useState([])
   const [characterChoices, setCharacterChoices] = useState([])
   const [selectedItem, setSelectedItem] = useState(null)
   const [transferItem, setTransferItem] = useState(null)
@@ -118,6 +134,7 @@ function App() {
 
   const loadFollowers = useCallback(async () => {
     if (!characterId) return
+    getExplorationHistory(characterId).then(({ data, error }) => { if (!error) setExplorations(data || []) })
     const result = await getPlayerFollowers(characterId)
     if (result.error) {
       console.error(result.error)
@@ -149,6 +166,7 @@ function App() {
 
   const loadAcquisitionRequests = useCallback(async () => {
     if (!characterId) return
+    getItemUseRequests(characterId).then(({ data, error }) => { if (!error) setItemUseRequests(data || []) })
     const { deliveryResult, requestsResult } = await getAcquisitionRequests(characterId)
     const { data, error } = requestsResult
     if (error) console.error(error)
@@ -196,8 +214,29 @@ function App() {
     loadAcquisitionRequests,
   ])
 
+  const [contactData, setContactData] = useState(null)
+  const [showContacts, setShowContacts] = useState(false)
+  const [contactsLoading, setContactsLoading] = useState(false)
+
+  async function loadContacts() {
+    if (!characterId) return
+    const { data, error } = await getPlayerContacts(characterId)
+    if (error) console.error(error)
+    setContactData(error ? { contacts: [], unknown_count: 0 } : data)
+  }
+
+  async function handleOpenContacts() {
+    setShowContacts(true)
+    setContactsLoading(true)
+    await Promise.all([loadContacts(), loadShopItems()])
+    setContactsLoading(false)
+  }
+
+  const [currentWeek, setCurrentWeek] = useState(null)
+
   async function handleOpenShop() {
     setShowShop(true)
+    if (currentWeek == null) getCurrentWeek().then(({ data }) => { if (data != null) setCurrentWeek(data) })
     if (shopDataLoaded.current || shopRequestInFlight.current) return
     shopRequestInFlight.current = true
     setShopLoading(true)
@@ -215,17 +254,21 @@ function App() {
   async function handleExchange(follower) {
     const { error } = await purchaseFollower(characterId, follower.id)
     if (error) {
-      alert(
+      toast(
         error.message?.includes('already has an owner')
-          ? 'ผู้ติดตามคนนี้มีคนรับไปแล้ว'
+          ? 'ผู้นี้ถูกรับเข้าตำหนักอื่นไปแล้ว'
           : error.message?.includes('Insufficient RP')
             ? 'RP ไม่เพียงพอ'
-            : 'แลกผู้ติดตามไม่สำเร็จ',
+            : error.message?.includes('not available yet')
+              ? `ผู้นี้ยังไม่เปิดรับ จะเปิดรับในสัปดาห์ที่ ${follower.available_from_week || '?'}`
+              : error.message?.includes('not for sale')
+                ? 'ผู้นี้ไม่ได้เปิดรับเข้าตำหนัก'
+                : 'ขออภัย รับผู้ติดตามไม่สำเร็จ โปรดลองใหม่อีกคราเถิด',
       )
       return
     }
 
-    alert(`ได้รับ ${follower.name} แล้ว`)
+    toast(`ได้รับ ${follower.name} แล้ว`)
     await Promise.all([
       loadCharacter(),
       loadFollowers(),
@@ -237,7 +280,7 @@ function App() {
   async function handleFavorExchange() {
     if (favorAmount <= 0) return
     if (favorAmount > character.rp) {
-      alert('RP ไม่เพียงพอ')
+      toast('RP ไม่เพียงพอ')
       return
     }
 
@@ -248,7 +291,7 @@ function App() {
       rpAmount: favorAmount,
     })
     if (error) {
-      alert('แลกโปรดปรานไม่สำเร็จ')
+      toast('ขออภัย ถวายผลงานไม่สำเร็จ โปรดลองใหม่อีกคราเถิด')
       return
     }
 
@@ -259,27 +302,26 @@ function App() {
 
   async function handleBuyItem(item) {
     if (item.fulfillment_type === 'staff_request') {
-      const currencyLabel = item.price_currency === 'favor' ? 'โปรดปราน' : 'RP'
-      const confirmed = window.confirm(
-        `ยืนยันแลก “${item.name}” ด้วย ${Number(item.cost || 0).toLocaleString('th-TH')} ${currencyLabel}\nเมื่อยืนยันแล้ว ระบบจะหักแต้มและส่งรายการให้ทีมงานทันที`,
-      )
-      if (!confirmed) return
 
       const { error } = await purchaseCatalogItem(characterId, item.id)
       if (error) {
-        alert(
+        toast(
           error.message?.includes('Insufficient Favor')
             ? 'โปรดปรานไม่เพียงพอ'
+            : error.message?.includes('Contact locked')
+              ? 'ท่านยังไม่รู้จักผู้นี้'
+              : error.message?.includes('relationship too low')
+                ? 'ท่านยังสนิทกับผู้นี้ไม่พอ'
             : error.message?.includes('Insufficient RP')
               ? 'RP ไม่เพียงพอ'
               : error.message?.includes('out of stock')
                 ? 'รายการนี้หมดแล้ว'
-                : 'แลกสิทธิ์เหตุการณ์ไม่สำเร็จ',
+                : 'ขออภัย แลกสิทธิ์ไม่สำเร็จ โปรดลองใหม่อีกคราเถิด',
         )
         return
       }
 
-      alert(`แลก ${item.name} สำเร็จ ทีมงานได้รับรายการเพื่อดำเนินเหตุการณ์แล้ว`)
+      toast(`แลก ${item.name} เรียบร้อย ทีมงานจะดำเนินเรื่องต่อ`)
       await Promise.all([
         loadCharacter(),
         loadActivities(),
@@ -294,27 +336,27 @@ function App() {
     }
     const { data, error } = await submitAcquisitionRequest(characterId, item.id)
     if (error) {
-      alert(
+      toast(
         error.message?.includes('Insufficient RP')
           ? 'RP ไม่เพียงพอ'
           : error.message?.includes('Favor threshold')
             ? 'โปรดปรานยังไม่ถึงเกณฑ์'
             : error.message?.includes('locked')
-              ? 'ตัวละครยังไม่รู้จัก NPC คนนี้'
+              ? 'ท่านยังไม่ได้รู้จักผู้นี้'
             : error.message?.includes('out of stock')
               ? 'รายการนี้หมดแล้ว'
-              : 'แลกรางวัลไม่สำเร็จ',
+              : 'ขออภัย การแลกไม่สำเร็จ โปรดลองใหม่อีกคราเถิด',
       )
       return
     }
 
-    alert(data?.status === 'completed'
+    toast(data?.status === 'completed'
       ? `เบิก ${item.name} สำเร็จ ไอเท็มถูกเพิ่มเข้าคลังแล้ว`
       : data?.auto_delivery && data?.available_at
         ? `รับเรื่องจัดหา ${item.name} แล้ว คาดว่าจะเข้าคลังวันที่ ${new Date(data.available_at).toLocaleString('th-TH')}`
         : item.acquisition_type === 'restricted'
-          ? `ส่งคำขอเจรจาซื้อ ${item.name} แล้ว รอทีมงานดำเนินการและทอยผลตามความเสี่ยง`
-          : `ส่งคำร้องสำหรับ ${item.name} แล้ว สามารถรอผลจากทีมงานได้`)
+          ? `ส่งคำขอเจรจาซื้อ ${item.name} แล้ว โปรดรอทีมงานแจ้งผล`
+          : `ส่งคำร้องสำหรับ ${item.name} แล้ว โปรดรอทีมงานแจ้งผล`)
     await Promise.all([
       loadCharacter(),
       loadInventory(),
@@ -332,18 +374,18 @@ function App() {
         data: null,
         error: error.message?.includes('roll_phase')
           || error.message?.includes('item_acquisition_requests_roll_phase_check')
-          ? 'ระบบทอยยังติดตั้งไม่ครบ กรุณาแจ้งทีมงานให้รัน migration ล่าสุด'
+          ? 'ขออภัย ยังไม่อาจเสี่ยงทายได้ในยามนี้ โปรดแจ้งทีมงาน'
           : error.message?.includes('Catalog item is not available')
-            ? 'ไอเท็มนี้ยังไม่ได้เปิดให้ซื้อจากหน้าทีมงาน'
+            ? 'สิ่งของชิ้นนี้ยังไม่เปิดให้เบิก'
           : error.message?.includes('Insufficient RP')
           ? 'RP ไม่เพียงพอ'
           : error.message?.includes('already active')
-            ? 'มีคำขอซื้อรายการนี้กำลังดำเนินการอยู่'
+            ? 'คำขอสิ่งของชิ้นนี้ยังรอผลอยู่'
             : error.message?.includes('locked')
-              ? 'ตัวละครยังไม่รู้จัก NPC คนนี้'
+              ? 'ท่านยังไม่ได้รู้จักผู้นี้'
               : error.message?.includes('out of stock')
                 ? 'รายการนี้หมดแล้ว'
-                : 'เจรจาซื้อไม่สำเร็จ กรุณาลองใหม่',
+                : 'ขออภัย การเจรจาไม่สำเร็จ โปรดลองใหม่อีกคราเถิด',
       }
     }
     await Promise.all([
@@ -360,7 +402,7 @@ function App() {
     const { error } = await acknowledgeAcquisition(characterId, requestId)
     if (error) {
       console.error('Acknowledge acquisition result failed', error)
-      alert('ปิดผลคำร้องไม่สำเร็จ กรุณาลองใหม่')
+      toast('ขออภัย ดำเนินการไม่สำเร็จ โปรดลองใหม่อีกคราเถิด')
       return
     }
     setAcquisitionRequests((current) => current.filter((request) => request.id !== requestId))
@@ -371,15 +413,15 @@ function App() {
 
     if (!result.error) {
       setSelectedItem(null)
-      alert('ส่งคำร้องใช้ไอเท็มแล้ว สต๊าฟจะตรวจสอบและแจ้งผลภายหลัง')
-      await Promise.all([loadInventory(), loadActivities()])
+      toast('ข้าน้อยส่งคำขอใช้สิ่งของให้แล้ว ทีมงานจะแจ้งผลแก่ท่านในภายหลัง')
+      await Promise.all([loadInventory(), loadActivities(), loadAcquisitionRequests()])
     }
     return result
   }
 
   async function handleSubmitRole(values) {
     if (submittingRole) {
-      return { ok: false, message: 'กำลังส่งรายการ กรุณารอสักครู่' }
+      return { ok: false, message: 'กำลังส่งเรื่อง…' }
     }
 
     setSubmittingRole(true)
@@ -395,12 +437,12 @@ function App() {
       return {
         ok: false,
         message: error.code === '23505' || error.message?.includes('duplicate')
-          ? 'ลิงก์นี้ถูกส่งเข้าคิวตรวจแล้ว'
+          ? 'ผลงานนี้ได้ส่งไว้แล้ว'
           : error.message?.includes('reload')
-            ? 'รายการนี้มีการเปลี่ยนแปลงแล้ว กรุณารีเฟรชหน้าเว็บก่อนส่งอีกครั้ง'
+            ? 'ข้อมูลมีการเปลี่ยนแปลง โปรดรีเฟรชหน้าแล้วส่งใหม่'
           : error.code === 'PGRST202'
-            ? 'ระบบส่งผลงานยังติดตั้งไม่ครบ กรุณาแจ้งสต๊าฟ'
-            : 'ส่งผลงานไม่สำเร็จ กรุณาลองอีกครั้ง',
+            ? 'ขออภัย ยังไม่อาจถวายผลงานได้ในยามนี้ โปรดแจ้งทีมงาน'
+            : 'ขออภัย ถวายผลงานไม่สำเร็จ โปรดลองใหม่อีกคราเถิด',
       }
     }
 
@@ -410,24 +452,24 @@ function App() {
 
   async function handlePromote() {
     if (character?.promotion_locked) {
-      alert('ตัวละครนี้ถูกระงับสิทธิ์เลื่อนขั้นด้วยโปรดปราน กรุณาติดต่อแม่งาน')
+      toast('ท่านถูกระงับการเลื่อนขั้นอยู่ โปรดสอบถามทีมงาน')
       return
     }
     if (!character?.next_position) {
-      alert('ตำแหน่งนี้ไม่สามารถเลื่อนขั้นได้แล้ว')
+      toast('ตำแหน่งนี้สูงสุดแล้ว')
       return
     }
     if (character.favor < character.favor_required) {
-      alert('โปรดปรานไม่เพียงพอ')
+      toast('โปรดปรานไม่เพียงพอ')
       return
     }
 
     const { error } = await promotePlayerCharacter(characterId)
     if (error) {
-      alert(
+      toast(
         error.message?.includes('slots are full')
-          ? 'ตำแหน่งนี้เต็มแล้ว'
-          : 'เลื่อนขั้นไม่สำเร็จ',
+          ? 'ตำแหน่งนี้ไม่มีที่ว่าง'
+          : 'ขออภัย การเลื่อนขั้นไม่สำเร็จ โปรดลองใหม่อีกคราเถิด',
       )
       return
     }
@@ -444,63 +486,86 @@ function App() {
   ) : !character ? (
     <div className="loading-page">
       <span className="loading-seal">蘭</span>
-      <p>กำลังเปิดบัญชีตำหนัก...</p>
+      <p>ข้าน้อยกำลังเปิดประตูตำหนัก…</p>
     </div>
   ) : (
-    <div className="player-app">
-      <header className="app-topbar">
-        <div className="app-brand">
-          <span>蘭</span>
-          <div>
-            <strong>หลันโจว</strong>
-            <small>PALACE LEDGER</small>
-          </div>
-        </div>
-        <button type="button" className="topbar-logout" onClick={logout}>
-          ออกจากระบบ
-        </button>
-      </header>
-
+    <div className="player-app pv-app">
       <DashboardLayout
-        left={
-          <>
-            <ProfileCard character={character} />
-            <PromotionCard character={character} onPromote={handlePromote} />
-            <PointCard
-              character={character}
-              onOpenExchange={handleOpenShop}
-              onOpenFavorExchange={() => setShowFavorExchange(true)}
-            />
-          </>
+        exploreBadge={unreadResults}
+        onExplore={() => {
+          setMapFollowerId(null)
+          setExplorationTab(null)
+          navigate('/exploration')
+        }}
+        hero={
+          <PalaceHero
+            character={character}
+            onLogout={logout}
+            onExplore={() => {
+              setMapFollowerId(null)
+              setExplorationTab(null)
+              navigate('/exploration')
+            }}
+            onOpenShop={handleOpenShop}
+            onOpenContacts={handleOpenContacts}
+            onOpenFavorExchange={() => setShowFavorExchange(true)}
+            onSubmitRole={() => setRoleFormRequest({ submission: null })}
+            onOpenLog={() => setShowLog(true)}
+            unreadResults={unreadResults}
+            onPromote={handlePromote}
+          />
         }
         followers={
           <FollowerCard
             followers={followers}
-            onExploreSelf={() => {
+            onExplore={() => {
               setMapFollowerId(null)
+              setExplorationTab(null)
               navigate('/exploration')
             }}
           />
         }
-        inventory={<InventoryCard inventory={inventory} onSelectItem={handleSelectItem} />}
+        inventory={
+          <InventoryCard
+            inventory={inventory}
+            onSelectItem={handleSelectItem}
+            onTransferItem={async (item) => {
+              if (!characterChoicesLoaded.current) await loadCharacterChoices()
+              setTransferItem(item)
+            }}
+            onDiscardItem={(item) => setDiscardItem(item)}
+          />
+        }
         right={
           <>
             <RoleSubmissionCard
+              formOnly
               submissions={roleSubmissions}
               loading={submittingRole}
+              openRequest={roleFormRequest}
               onSubmit={handleSubmitRole}
-              onAcknowledge={async (submissionId) => {
-                const { error } = await acknowledgeRole(characterId, submissionId)
-                if (error) return { ok: false, message: 'รับทราบไม่สำเร็จ กรุณาลองใหม่หรือติดต่อสต๊าฟ' }
-                await loadRoleSubmissions()
-                return { ok: true }
+              onAcknowledge={async () => ({ ok: true })}
+            />
+            <ExplorationResultsCard
+              missions={explorations}
+              followers={followers}
+              onOpenAll={() => {
+                setMapFollowerId(null)
+                setExplorationTab('results')
+                navigate('/exploration')
               }}
             />
-            <AcquisitionStatusCard
-              requests={acquisitionRequests}
-              onAcknowledge={handleAcknowledgeAcquisition}
+            <RequestsCard
+              roleSubmissions={roleSubmissions}
+              acquisitions={acquisitionRequests}
+              itemUses={itemUseRequests}
+              onEditRole={(submission) => setRoleFormRequest({ submission })}
+              onAcknowledgeRole={async (submissionId) => {
+                const { error } = await acknowledgeRole(characterId, submissionId)
+                if (!error) await loadRoleSubmissions()
+              }}
+              onAcknowledgeAcquisition={handleAcknowledgeAcquisition}
             />
-            <ActivityCard activities={activities} />
           </>
         }
       />
@@ -522,6 +587,11 @@ function App() {
           <p>ผ่านเกณฑ์ {Number(promotionDecree.favorRequired || 0).toLocaleString('th-TH')} โปรดปราน</p>
         </SealDecree>
       )}
+      {showLog && (
+        <Suspense fallback={null}>
+          <LogDialog activities={activities} onClose={() => setShowLog(false)} />
+        </Suspense>
+      )}
       {showFavorExchange && (
         <FavorExchangeModal
           character={character}
@@ -540,6 +610,9 @@ function App() {
           onBuyFollower={handleExchange}
           onClose={() => setShowShop(false)}
           loading={shopLoading}
+          rp={character?.rp}
+          favor={character?.favor}
+          currentWeek={currentWeek}
         />
       )}
 
@@ -548,6 +621,7 @@ function App() {
           item={selectedItem}
           characters={characterChoices}
           currentCharacterId={characterId}
+          followers={followers}
           onClose={() => setSelectedItem(null)}
           onSubmit={handleRequestItem}
           onDiscard={() => {
@@ -560,6 +634,21 @@ function App() {
           }}
         />
       )}
+
+      {showContacts && (
+        <ContactDialog
+          contacts={contactData?.contacts}
+          unknownCount={contactData?.unknown_count || 0}
+          shopItems={shopItems}
+          rp={character?.rp}
+          favor={character?.favor}
+          loading={contactsLoading}
+          onBuyItem={handleBuyItem}
+          onClose={() => setShowContacts(false)}
+        />
+      )}
+
+      <Toaster />
 
       {npcPurchaseItem && (
         <NpcPurchaseRollModal
@@ -578,7 +667,7 @@ function App() {
           onTransferred={async () => {
             setTransferItem(null)
             await Promise.all([loadInventory(), loadActivities()])
-            alert('ส่งไอเท็มเรียบร้อยแล้ว')
+            toast('ข้าน้อยนำสิ่งของไปมอบให้แล้ว')
           }}
         />
       )}
@@ -589,7 +678,7 @@ function App() {
           onDiscarded={async () => {
             setDiscardItem(null)
             await Promise.all([loadInventory(), loadActivities()])
-            alert('ทิ้งไอเท็มเรียบร้อยแล้ว')
+            toast('ข้าน้อยนำสิ่งของไปทิ้งแล้ว')
           }} />
       )}
 
@@ -606,7 +695,7 @@ function App() {
       <Route path="/dashboard" element={dashboard} />
       <Route path="/exploration" element={
         <Suspense fallback={<div className="loading-page">กำลังเปิดแผนที่…</div>}>
-          <Exploration key={characterId || 'visitor'} characterId={characterId} initialFollowerId={mapFollowerId}
+          <Exploration key={characterId || 'visitor'} characterId={characterId} initialFollowerId={mapFollowerId} initialTab={explorationTab}
             onChanged={() => Promise.all([loadFollowers(), loadInventory(), loadActivities()])} />
         </Suspense>
       } />

@@ -1,0 +1,15 @@
+
+/* multi-select: who goes */
+.ex-pick { display: grid; gap: 6px; margin: 12px 0; }
+.ex-pick__head { display: flex; justify-content: space-between; align-items: center; }
+.ex-pick__head button { border: 0; background: none; color: #3f9b7f; font: inherit; font-size: 13px; cursor: pointer; padding: 2px 4px; }
+.ex-pick__hint { margin: 0 0 4px; font-size: 12px; color: #7a8580; }
+.ex-pick__row { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border: 1px solid #e3ebe7; border-radius: 10px; background: #fff; cursor: pointer; }
+.ex-pick__row:has(input:checked) { border-color: #3f9b7f; background: #f1f9f6; }
+.ex-pick__row.is-off { cursor: default; opacity: .55; }
+.ex-pick__row input { accent-color: #3f9b7f; width: 16px; height: 16px; margin: 0; }
+.ex-pick__name { flex: 1; display: flex; flex-wrap: wrap; gap: 4px 6px; align-items: center; font-size: 14px; }
+.ex-pick__trait { font-style: normal; font-size: 11px; padding: 1px 6px; border-radius: 8px; background: #e6f4ef; color: #2f7a63; }
+.ex-pick__trait.flaw { background: #fbecea; color: #a8473b; }
+.ex-pick__side { font-size: 12px; color: #7a8580; white-space: nowrap; }
+.ex-pick__row:not(.is-off) .ex-pick__side { color: #2f7a63; font-weight: 600; }

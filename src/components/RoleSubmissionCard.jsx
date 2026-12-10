@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 const submissionTypes = [
   'โรลเพลย์',
@@ -31,6 +31,8 @@ export default function RoleSubmissionCard({
   onSubmit,
   onAcknowledge,
   loading = false,
+  openRequest = null,
+  formOnly = false,
 }) {
   const visibleSubmissions = submissions.filter(
     (submission) => !['approved', 'superseded'].includes(submission.status),
@@ -58,6 +60,15 @@ export default function RoleSubmissionCard({
     setOpen(true)
   }
 
+  const lastOpenRequest = useRef(openRequest)
+  useEffect(() => {
+    if (openRequest === lastOpenRequest.current) return
+    lastOpenRequest.current = openRequest
+    if (!openRequest) return
+    const timer = setTimeout(() => openSubmission(openRequest.submission || null), 0)
+    return () => clearTimeout(timer)
+  })
+
   async function acknowledge(submissionId) {
     if (acknowledging) return
     setAcknowledging(submissionId)
@@ -65,7 +76,7 @@ export default function RoleSubmissionCard({
     try {
       const result = await onAcknowledge(submissionId)
       if (!result.ok) setListError(result.message)
-    } catch { setListError('เชื่อมต่อไม่ได้ กรุณาลองใหม่') }
+    } catch { setListError('ขออภัย การติดต่อขัดข้อง โปรดลองใหม่อีกคราเถิด') }
     finally { setAcknowledging(null) }
   }
 
@@ -77,7 +88,7 @@ export default function RoleSubmissionCard({
       const parsedUrl = new URL(roleUrl.trim())
       if (!['http:', 'https:'].includes(parsedUrl.protocol)) throw new Error()
     } catch {
-      setError('กรุณาใส่ลิงก์ผลงานหรือหลักฐานที่ขึ้นต้นด้วย http:// หรือ https://')
+      setError('โปรดใส่ลิงก์ที่ขึ้นต้นด้วย http:// หรือ https://')
       return
     }
 
@@ -104,13 +115,13 @@ export default function RoleSubmissionCard({
 
   return (
     <>
-      <section
+      {!formOnly && <section
         className={`panel role-submission-panel${visibleSubmissions.length ? '' : ' is-empty'}`}
       >
         <div className="panel-heading">
           <div>
-            <span className="eyebrow">ส่งให้สต๊าฟตรวจ</span>
-            <h2>ผลงานของฉัน</h2>
+            <span className="eyebrow">ส่งให้ทีมงานตรวจ</span>
+            <h2>ผลงานของท่าน</h2>
           </div>
           <button
             type="button"
@@ -145,17 +156,17 @@ export default function RoleSubmissionCard({
           )) : null}
         </div>
         {listError && <p className="form-error" role="alert">{listError}</p>}
-        {totalPages > 1 && <nav className="pagination" aria-label="หน้าผลงานของฉัน">
+        {totalPages > 1 && <nav className="pagination" aria-label="หน้าผลงานของท่าน">
           <button type="button" aria-label="หน้าก่อนหน้า" disabled={safePage === 0} onClick={() => setPage(safePage - 1)}>‹</button>
           <span>{safePage + 1} / {totalPages}</span>
           <button type="button" aria-label="หน้าถัดไป" disabled={safePage === totalPages - 1} onClick={() => setPage(safePage + 1)}>›</button>
         </nav>}
-      </section>
+      </section>}
 
       {open && (
         <div className="modal-backdrop" onMouseDown={() => !loading && setOpen(false)}>
           <section
-            className="dialog role-submission-dialog"
+            className="dialog role-submission-dialog pv-legacy"
             role="dialog"
             aria-modal="true"
             aria-labelledby="role-submission-title"
@@ -170,10 +181,10 @@ export default function RoleSubmissionCard({
             >
               ×
             </button>
-            <span className="eyebrow">ส่งงานให้สต๊าฟตรวจ</span>
+            <span className="eyebrow">ถวายผลงาน</span>
             <h2 id="role-submission-title">{editing ? 'แก้ไขและส่งใหม่' : 'ส่งผลงานให้ตรวจ'}</h2>
             <p className="dialog-intro">
-              {editing ? 'แก้ข้อมูลแล้วส่งกลับเข้าคิวตรวจในรายการเดิม' : 'แนบลิงก์ผลงานหรือหลักฐาน เมื่อสต๊าฟตรวจแล้วผลและคะแนนจะแสดงในบัญชีตัวละคร'}
+              {editing ? 'แก้ไขแล้วส่งให้ทีมงานตรวจอีกครา' : 'แนบลิงก์ผลงาน เมื่อทีมงานตรวจแล้วคะแนนจะบันทึกเข้าตำหนัก'}
             </p>
             {editing?.staff_note && <p className="role-revision-note">สิ่งที่ต้องแก้ไข: {editing.staff_note}</p>}
 
@@ -212,7 +223,7 @@ export default function RoleSubmissionCard({
                 หมายเหตุ
                 <textarea
                   rows="3"
-                  placeholder="รายละเอียดที่อยากแจ้งสต๊าฟ (ถ้ามี)"
+                  placeholder="ข้อความถึงทีมงาน (ถ้ามี)"
                   value={playerNote}
                   onChange={(event) => setPlayerNote(event.target.value)}
                 />
@@ -228,7 +239,7 @@ export default function RoleSubmissionCard({
                   ยกเลิก
                 </button>
                 <button type="submit" className="primary-button" disabled={loading}>
-                  {loading ? 'กำลังส่ง...' : editing ? 'ส่งงานที่แก้ไขแล้ว' : 'ส่งเข้าคิวตรวจ'}
+                  {loading ? 'กำลังส่ง...' : editing ? 'ส่งงานที่แก้ไขแล้ว' : 'ถวายผลงาน'}
                 </button>
               </div>
             </form>

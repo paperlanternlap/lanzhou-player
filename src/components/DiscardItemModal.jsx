@@ -3,7 +3,6 @@ import { supabase } from '../supabase'
 
 export default function DiscardItemModal({ item, characterId, onClose, onDiscarded }) {
   const [quantity, setQuantity] = useState(1)
-  const [confirmed, setConfirmed] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const pending = useRef(false)
@@ -14,7 +13,7 @@ export default function DiscardItemModal({ item, characterId, onClose, onDiscard
 
   async function submit(event) {
     event.preventDefault()
-    if (!valid || !confirmed || pending.current) return
+    if (!valid || pending.current) return
     pending.current = true
     setBusy(true)
     setError('')
@@ -30,14 +29,14 @@ export default function DiscardItemModal({ item, characterId, onClose, onDiscard
       if (result.error) {
         setUncertain(true)
         setError(result.error.code === 'PGRST202'
-          ? 'ระบบทิ้งของยังไม่เปิดใช้งาน กรุณาติดต่อสต๊าฟ'
+          ? 'ขออภัย ยังไม่อาจทิ้งสิ่งของได้ในยามนี้ โปรดแจ้งทีมงาน'
           : result.error.message?.includes('Insufficient')
-            ? 'จำนวนในคลังเปลี่ยนไป กรุณาปิดหน้าต่างและรีเฟรช'
-            : 'ยังยืนยันผลไม่ได้ กดลองอีกครั้งได้โดยไม่ทิ้งซ้ำ หรือปิดแล้วรีเฟรชเพื่อตรวจคลัง')
+            ? 'จำนวนสิ่งของเปลี่ยนไปแล้ว โปรดปิดหน้าต่างแล้วรีเฟรช'
+            : 'ยังไม่ทราบว่าทิ้งแล้วหรือไม่ กดซ้ำได้โดยไม่ถูกทิ้งสองครา')
       } else completed = true
     } catch {
       setUncertain(true)
-      setError('เชื่อมต่อไม่ได้ กดลองอีกครั้งได้โดยไม่ทิ้งซ้ำ หรือปิดแล้วรีเฟรชเพื่อตรวจคลัง')
+      setError('ขออภัย การติดต่อขัดข้อง กดซ้ำได้โดยไม่ถูกทิ้งสองครา')
     } finally {
       pending.current = false
       setBusy(false)
@@ -47,24 +46,22 @@ export default function DiscardItemModal({ item, characterId, onClose, onDiscard
 
   return (
     <div className="modal-backdrop" onMouseDown={() => !busy && onClose()}>
-      <section className="dialog" role="dialog" aria-modal="true" aria-labelledby="discard-title" onMouseDown={(event) => event.stopPropagation()}>
-        <button className="dialog-close" type="button" aria-label="ปิด" disabled={busy} onClick={onClose}>×</button>
-        <span className="eyebrow">จัดการคลัง</span>
-        <h2 id="discard-title">ทิ้ง {item.item_name ?? item.name}</h2>
-        <p className="dialog-intro">มี {available} ชิ้น · ของที่ทิ้งจะหายจากคลัง ไม่ได้รับแต้มคืนและเรียกคืนเองไม่ได้</p>
+      <section className="dialog pv-legacy pv-confirm" role="dialog" aria-modal="true" aria-labelledby="discard-title" onMouseDown={(event) => event.stopPropagation()}>
+        <h2 id="discard-title">ทิ้ง {item.item_name ?? item.name}?</h2>
+        <p className="dialog-intro">ทิ้งแล้วเรียกคืนไม่ได้</p>
         <form onSubmit={submit}>
-          <label>จำนวนที่ต้องการทิ้ง
-            <input type="number" min="1" max={available} step="1" required value={quantity} disabled={busy || uncertain}
-              onChange={(event) => { setQuantity(Number(event.target.value)); setConfirmed(false); request.current = null }} />
-          </label>
-          <label className="discard-confirmation">
-            <input type="checkbox" checked={confirmed} disabled={busy} onChange={(event) => setConfirmed(event.target.checked)} />
-            <span>ยืนยันว่าต้องการทิ้ง {quantity || 0} ชิ้น</span>
-          </label>
+          {available > 1 && (
+            <div className="pv-stepper" role="group" aria-label="จำนวนที่จะทิ้ง">
+              <button type="button" aria-label="ลด" disabled={busy || uncertain || quantity <= 1} onClick={() => { setQuantity(quantity - 1); request.current = null }}>−</button>
+              <b>{quantity}</b>
+              <button type="button" aria-label="เพิ่ม" disabled={busy || uncertain || quantity >= available} onClick={() => { setQuantity(quantity + 1); request.current = null }}>+</button>
+              <button type="button" className={`pv-stepper__all${quantity === available ? ' on' : ''}`} disabled={busy || uncertain} onClick={() => { setQuantity(available); request.current = null }}>ทั้งหมด ({available})</button>
+            </div>
+          )}
           {error && <p className="form-error" role="alert">{error}</p>}
           <div className="form-actions">
             <button className="secondary-button" type="button" disabled={busy} onClick={onClose}>ยกเลิก</button>
-            <button className="primary-button discard-button" type="submit" disabled={busy || !valid || !confirmed}>{busy ? 'กำลังทิ้ง…' : 'ยืนยันทิ้งของ'}</button>
+            <button className="primary-button discard-button" type="submit" disabled={busy || !valid}>{busy ? 'กำลังทิ้ง…' : available > 1 ? `ทิ้ง ${quantity} ชิ้น` : 'ทิ้ง'}</button>
           </div>
         </form>
       </section>

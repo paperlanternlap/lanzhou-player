@@ -3,7 +3,7 @@ import { useState } from 'react'
 const outcomeLabels = {
   critical_success: 'สำเร็จอย่างงดงาม',
   success: 'เจรจาสำเร็จ',
-  failure: 'เจรจาไม่สำเร็จ',
+  failure: 'การเจรจาไม่สำเร็จ',
   critical_failure: 'ผิดพลาดร้ายแรง',
 }
 
@@ -13,7 +13,7 @@ function formatNumber(value) {
 
 function getRiskRule(riskLevel) {
   const risk = Number(riskLevel || 1)
-  if (risk <= 2) return { mode: 'opposed', label: 'NPC อัตโนมัติ · ผู้เล่นทอยเอง' }
+  if (risk <= 2) return { mode: 'opposed', label: 'อีกฝ่ายเสี่ยงทายเอง · ท่านเสี่ยงทายเอง' }
   if (risk === 3) return { mode: 'target', target: 50, label: 'ต้องมากกว่า 50' }
   if (risk === 4) return { mode: 'target', target: 65, label: 'ต้องมากกว่า 65' }
   return { mode: 'target', target: 80, label: 'ต้องมากกว่า 80' }
@@ -44,7 +44,7 @@ export default function NpcPurchaseRollModal({ item, rp, onClose, onAttempt }) {
   return (
     <div className="modal-backdrop npc-roll-backdrop" onMouseDown={() => !submitting && onClose()}>
       <section
-        className="dialog npc-roll-dialog"
+        className="dialog npc-roll-dialog pv-legacy"
         role="dialog"
         aria-modal="true"
         aria-labelledby="npc-roll-title"
@@ -69,11 +69,11 @@ export default function NpcPurchaseRollModal({ item, rp, onClose, onAttempt }) {
               {item.acquisition_requires_roll
                 ? <>
                     {riskRule.mode === 'opposed'
-                      ? 'ระบบทอย d100 ให้ NPC อัตโนมัติ ส่วนผู้เล่นต้องกด “ทอยของฉัน” เอง ผู้เล่นต้องได้มากกว่า NPC และแต้มเท่ากันถือว่าไม่ผ่าน'
-                      : `ผู้เล่นต้องกด “ทอยของฉัน” และต้องได้มากกว่า ${riskRule.target}`}
+                      ? 'ทั้งสองฝ่ายทอย d100 ท่านต้องได้แต้มสูงกว่าจึงสำเร็จ หากเสมอกันถือว่าไม่ผ่าน'
+                      : `ท่านต้องกด “เสี่ยงทาย” และต้องได้แต้มสูงกว่า ${riskRule.target}`}
                     <br />ผล 1–5 คือผิดพลาดร้ายแรง ส่วน 96–100 คือสำเร็จอย่างงดงามเมื่อผ่านเงื่อนไขข้างต้น
                   </>
-                : 'รายการนี้ไม่ต้องทอย เมื่อยืนยันแล้ว NPC จะเริ่มดำเนินการจัดหา'}
+                : 'สิ่งของนี้ไม่ต้องเสี่ยงทาย เมื่อยืนยันแล้วอีกฝ่ายจะเริ่มจัดหาให้'}
             </p>
             <label className="npc-roll-confirm">
               <input
@@ -83,7 +83,7 @@ export default function NpcPurchaseRollModal({ item, rp, onClose, onAttempt }) {
               />
               <span>
                 ยืนยันใช้ {formatNumber(item.cost)} RP เพื่อเจรจา
-                {item.acquisition_requires_roll && ' โดย RP จะถูกหักแม้ผลทอยไม่ผ่าน'}
+                {item.acquisition_requires_roll && ' RP จะถูกหักแม้ผลไม่ผ่าน'}
               </span>
             </label>
             {error && <p className="npc-roll-error">{error}</p>}
@@ -94,10 +94,10 @@ export default function NpcPurchaseRollModal({ item, rp, onClose, onAttempt }) {
               onClick={attempt}
             >
               {submitting
-                ? 'กำลังตัดสินผล...'
+                ? 'กำลังเสี่ยงทาย…'
                 : !canAfford
                   ? 'RP ไม่เพียงพอ'
-                  : item.acquisition_requires_roll ? 'ทอยของฉัน d100' : 'ยืนยันการเจรจา'}
+                  : item.acquisition_requires_roll ? 'เสี่ยงทาย d100' : 'เริ่มการเจรจา'}
             </button>
           </>
         ) : (
@@ -130,9 +130,9 @@ export default function NpcPurchaseRollModal({ item, rp, onClose, onAttempt }) {
             <h3>{result.resolution_outcome ? outcomeLabels[result.resolution_outcome] : 'รับคำขอแล้ว'}</h3>
             <p>
               {succeeded
-                ? `หัก ${formatNumber(result.charged_amount)} RP แล้ว NPC กำลังจัดหา ${item.name}`
+                ? `หัก ${formatNumber(result.charged_amount)} RP แล้ว อีกฝ่ายกำลังจัดหา ${item.name}`
                 : result.resolution_outcome
-                  ? `หัก ${formatNumber(result.charged_amount)} RP แล้ว และส่งผลให้ทีมงานพิจารณาผลกระทบต่อไป`
+                  ? `หัก ${formatNumber(result.charged_amount)} RP แล้ว โปรดรอทีมงานแจ้งผล`
                   : `ส่งคำขอเจรจาซื้อ ${item.name} แล้ว`}
             </p>
             <button className="primary-button npc-roll-action" type="button" onClick={onClose}>รับทราบ</button>

@@ -19,7 +19,7 @@ export default function Login() {
     const { data, error: loginError } = await findCharacterAccount(username)
 
     if (loginError || !data) {
-      setError('ไม่พบบัญชีตัวละครนี้ กรุณาตรวจสอบชื่อผู้ใช้อีกครั้ง')
+      setError('ขออภัย ข้าน้อยหานามนี้ในทะเบียนไม่พบ โปรดตรวจตัวสะกดอีกคราเถิด')
       setLoading(false)
       return
     }
@@ -56,10 +56,10 @@ export default function Login() {
             type="submit"
             disabled={loading || !username.trim()}
           >
-            {loading ? 'กำลังเข้าสู่ตำหนัก...' : 'เข้าตำหนัก'}
+            {loading ? 'กำลังเข้าตำหนัก…' : 'เข้าตำหนัก'}
           </button>
         </form>
-        <small className="login-help">หากเข้าใช้งานไม่ได้ กรุณาติดต่อสต๊าฟคอมมู</small>
+        <small className="login-help">หากท่านเข้าไม่ได้ โปรดแจ้งทีมงานในคอมมู</small>
       </section>
     </main>
   )

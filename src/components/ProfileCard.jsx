@@ -12,7 +12,7 @@ export default function ProfileCard({ character }) {
           )}
         </div>
         <div className="profile-copy">
-          <span className="eyebrow">บัญชีตัวละคร</span>
+          <span className="eyebrow">ตำหนักของท่าน</span>
           <h1>{character.character_name}</h1>
           <div className="profile-details">
             <span>{character.position || 'ยังไม่มีตำแหน่ง'}</span>

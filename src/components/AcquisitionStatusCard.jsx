@@ -22,7 +22,7 @@ const routeLabels = {
 const outcomeLabels = {
   critical_success: 'สำเร็จอย่างงดงาม',
   success: 'เจรจาสำเร็จ',
-  failure: 'เจรจาไม่สำเร็จ',
+  failure: 'การเจรจาไม่สำเร็จ',
   critical_failure: 'ผิดพลาดร้ายแรง',
 }
 
@@ -45,8 +45,8 @@ export default function AcquisitionStatusCard({ requests = [], onAcknowledge }) 
     <section className="panel role-submission-panel">
       <div className="panel-heading">
         <div>
-          <span className="eyebrow">ติดตามการจัดหา</span>
-          <h2>คำขอไอเท็ม</h2>
+          <span className="eyebrow">สิ่งของที่สั่งไว้</span>
+          <h2>คำขอสิ่งของ</h2>
         </div>
       </div>
       <div className="role-submission-list">

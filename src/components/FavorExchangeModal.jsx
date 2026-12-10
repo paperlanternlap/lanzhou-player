@@ -10,7 +10,7 @@ export default function FavorExchangeModal({
   return (
     <div className="modal-backdrop" onMouseDown={onClose}>
       <section
-        className="dialog favor-dialog"
+        className="dialog favor-dialog pv-legacy"
         role="dialog"
         aria-modal="true"
         aria-labelledby="favor-dialog-title"
@@ -18,15 +18,15 @@ export default function FavorExchangeModal({
       >
         <button className="dialog-close" type="button" aria-label="ปิด" onClick={onClose}>×</button>
         <span className="eyebrow">ถวายผลงาน</span>
-        <h2 id="favor-dialog-title">แลก RP เป็นคะแนนโปรดปราน</h2>
-        <p className="dialog-intro">ทุก 10 RP แลกได้ 1 คะแนนโปรดปราน</p>
+        <h2 id="favor-dialog-title">ถวาย RP เพื่อรับความโปรดปราน</h2>
+        <p className="dialog-intro">ทุก 10 RP ได้รับความโปรดปราน 1</p>
 
         <div className="exchange-balance">
           <div><span>RP คงเหลือ</span><strong>{formatNumber(character.rp)}</strong></div>
           <div><span>โปรดปรานปัจจุบัน</span><strong>{formatNumber(character.favor)}</strong></div>
         </div>
 
-        <label className="exchange-label" htmlFor="favor-amount">จำนวน RP ที่ต้องการถวาย</label>
+        <label className="exchange-label" htmlFor="favor-amount">จำนวน RP ที่จะถวาย</label>
         <div className="number-stepper">
           <button type="button" onClick={() => onAmountChange(Math.max(0, amount - 10))}>−</button>
           <input

@@ -1,90 +1,69 @@
 import { useState } from 'react'
+import { categoryGlyphs } from '../utils/itemLabels'
 
-const categoryLabels = {
-  general: 'ของใช้ทั่วไป',
-  favor: 'เพิ่มโปรดปราน',
-  medicine: 'ยาและการรักษา',
-  secret: 'แผนลับ',
-  access: 'เปิดพื้นที่หรืออีเวนต์',
-  defense: 'ป้องกัน',
-  story: 'ไอเท็มเนื้อเรื่อง',
+// แบบฟอร์มเปลี่ยนตามหมวดของ · target: none = ไม่มีเป้าหมาย, choose = ตัวท่านเอง/ผู้อื่น, other = ต้องเลือกผู้อื่น
+const categoryForms = {
+  access: { target: 'none', type: 'unlock', effect: 'จะใช้อย่างไร', example: 'ใช้แผนที่หาทางลับใต้ตำหนักเย็น' },
+  story: { target: 'none', type: 'self', effect: 'จะทำอะไรกับสิ่งนี้', example: 'เปิดอ่านบันทึกของพระสนมองค์ก่อน' },
+  medicine: { target: 'choose', type: null, choose: 'ใช้กับ', effect: 'ต้องการให้เกิดผลอะไร', example: 'ดื่มยาบำรุงก่อนเข้าเฝ้า' },
+  defense: { target: 'choose', type: 'defense', choose: 'ป้องกันผู้ใด', effect: 'ป้องกันจากสิ่งใด', example: 'ใช้เข็มเงินตรวจอาหารทุกมื้อในสัปดาห์นี้' },
+  favor: { target: 'choose', type: null, choose: 'ใช้กับ', effect: 'จะใช้อย่างไร', example: 'จุดกำยานกลิ่นเหมยตอนฝ่าบาทเสด็จ' },
+  secret: { target: 'other', type: 'secret_plan', effect: 'ต้องการให้เกิดผลอะไร', example: 'ให้นางกำนัลแอบใส่ผงในชาของกุ้ยเฟย' },
+  general: { target: 'choose', type: null, choose: 'ใช้กับ', effect: 'ต้องการให้เกิดผลอะไร', example: 'สวมปิ่นหยกไปงานเลี้ยงชมจันทร์' },
 }
-
-const requestTypes = [
-  { value: 'self', label: 'ใช้กับตัวเอง' },
-  { value: 'target', label: 'ใช้กับตัวละครอื่น' },
-  { value: 'secret_plan', label: 'แผนลับ / ปล่อยข่าว' },
-  { value: 'shared_plot', label: 'โรลหรือพล็อตร่วมกัน' },
-  { value: 'unlock', label: 'ปลดล็อกพื้นที่ / เหตุการณ์' },
-  { value: 'defense', label: 'ป้องกันผลกระทบ' },
-]
 
 export default function ItemDetailModal({
   item,
   characters = [],
   currentCharacterId,
+  followers = [],
   onClose,
   onSubmit,
-  onTransfer,
-  onDiscard,
 }) {
-  const [showForm, setShowForm] = useState(false)
-  const [requestType, setRequestType] = useState(
-    item.requires_target ? 'target' : 'self',
-  )
+  const form = categoryForms[item.use_category] || categoryForms.general
+  const targetMode = item.requires_target ? 'other' : form.target
+  const [useOn, setUseOn] = useState(targetMode === 'other' ? 'other' : 'self')
   const [targetCharacterId, setTargetCharacterId] = useState('')
   const [actorName, setActorName] = useState('')
   const [useChannel, setUseChannel] = useState(item.default_channel || '')
   const [desiredEffect, setDesiredEffect] = useState('')
   const [details, setDetails] = useState('')
   const [roleUrl, setRoleUrl] = useState('')
-  const [secrecyLevel, setSecrecyLevel] = useState('normal')
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState('')
 
-  const usesCurrentCharacter = requestType === 'self'
-  const needsTargetSelection =
-    !usesCurrentCharacter &&
-    (item.requires_target || requestType === 'target')
-  const currentCharacter = characters.find(
-    (character) => String(character.id) === String(currentCharacterId),
-  )
+  const hasTarget = targetMode !== 'none'
+  const onOther = hasTarget && useOn === 'other'
+  const requestType = form.type || (onOther ? 'target' : 'self')
   const canRequest = Boolean(item.item_id)
+  const ready = desiredEffect.trim() && roleUrl.trim() && (!onOther || targetCharacterId)
 
   async function handleSubmit(event) {
     event.preventDefault()
-    if (
-      !desiredEffect.trim() ||
-      (needsTargetSelection && !targetCharacterId)
-    ) return
+    if (!ready) return
 
     setSubmitting(true)
     setError('')
-    const effectiveTargetCharacterId = usesCurrentCharacter
-      ? Number(currentCharacterId)
-      : targetCharacterId
-        ? Number(targetCharacterId)
-        : null
     const result = await onSubmit({
       itemId: item.item_id,
       requestType,
-      targetCharacterId: effectiveTargetCharacterId,
+      targetCharacterId: onOther ? Number(targetCharacterId) : requestType === 'unlock' ? null : Number(currentCharacterId),
       actorName: actorName.trim(),
       useChannel: useChannel.trim(),
       desiredEffect: desiredEffect.trim(),
       details: details.trim(),
       roleUrl: roleUrl.trim(),
-      secrecyLevel,
+      secrecyLevel: 'normal',
     })
     setSubmitting(false)
 
     if (result?.error) {
       setError(
         result.error.message?.includes('does not have this item')
-          ? 'ไม่พบไอเท็มชิ้นนี้ในคลัง กรุณารีเฟรชหน้า'
+          ? 'ขออภัย ไม่พบสิ่งของชิ้นนี้ในคลัง โปรดรีเฟรชหน้า'
           : result.error.message?.includes('Target character is required')
-            ? 'กรุณาเลือกตัวละครเป้าหมาย'
-            : 'ส่งคำร้องไม่สำเร็จ กรุณาลองอีกครั้ง',
+            ? 'โปรดเลือกผู้ที่จะใช้ด้วย'
+            : 'ขออภัย ส่งคำขอไม่สำเร็จ โปรดลองใหม่อีกคราเถิด',
       )
     }
   }
@@ -92,206 +71,97 @@ export default function ItemDetailModal({
   return (
     <div className="modal-backdrop" onMouseDown={onClose}>
       <section
-        className="dialog item-detail-dialog"
+        className="dialog pv-dialog"
         role="dialog"
         aria-modal="true"
         aria-labelledby="item-detail-title"
         onMouseDown={(event) => event.stopPropagation()}
       >
-        <button className="dialog-close" type="button" aria-label="ปิด" onClick={onClose}>
-          ×
-        </button>
-
-        <div className="item-detail-heading">
-          <span className="eyebrow">
-            {categoryLabels[item.use_category] || 'ของใช้ทั่วไป'}
-          </span>
-          <h2 id="item-detail-title">{item.item_name ?? item.name}</h2>
-          <span className="quantity-badge">มี {item.quantity} ชิ้น</span>
-        </div>
-
-        <p className="item-description">
-          {item.description || 'ไอเท็มนี้ยังไม่มีรายละเอียด กรุณาสอบถามสต๊าฟก่อนใช้งาน'}
-        </p>
-
-        <div className="item-rules">
+        <button className="dialog-close" type="button" aria-label="ปิด" onClick={onClose}>×</button>
+        <header className="pv-dialog__head">
+          <span className="pv-dialog__glyph" aria-hidden="true">{categoryGlyphs[item.use_category] || '物'}</span>
           <div>
-            <span>เป้าหมาย</span>
-            <strong>{item.requires_target ? 'ต้องระบุ' : 'ไม่บังคับ'}</strong>
+            <h2 id="item-detail-title">ขอใช้ {item.item_name ?? item.name}</h2>
+            <p>มี {item.quantity} ชิ้น{item.requires_roll ? ' · ต้องทอยกับทีมงานหลังไมค์' : ''}</p>
           </div>
-          <div>
-            <span>การทอย</span>
-            <strong>{item.requires_roll ? 'มีขั้นตอนทอย' : 'ไม่ต้องทอย'}</strong>
-          </div>
-          <div>
-            <span>ช่องทางแนะนำ</span>
-            <strong>{item.default_channel || 'ไม่กำหนด'}</strong>
-          </div>
-        </div>
+        </header>
 
-        {item.requires_roll && (
-          <p className="item-roll-note">
-            การทอยเป็นแบบหลังไมค์กับแม่งาน โดยผู้ได้รับผลจากไอเท็มเป็นผู้ทอยตามข้อความที่แม่งานแจ้ง
-          </p>
-        )}
-
-        {!showForm ? (
-          <div className="item-detail-actions">
-            {!canRequest && (
-              <p className="form-hint">
-                ไอเท็มเก่านี้ยังไม่มีข้อมูลในทะเบียน กรุณาติดต่อสต๊าฟ
-              </p>
-            )}
-            <button
-              className="primary-button"
-              type="button"
-              disabled={!canRequest}
-              onClick={() => setShowForm(true)}
-            >
-              ขอใช้ไอเท็ม
-            </button>
-            <button
-              className="secondary-button"
-              type="button"
-              disabled={!canRequest || item.transferable === false}
-              onClick={onTransfer}
-            >
-              {item.transferable === false ? 'ไอเท็มนี้ห้ามโอน' : 'ส่งให้ผู้เล่น'}
-            </button>
-            <button className="secondary-button discard-button" type="button"
-              disabled={!(item.inventory_id ?? item.id)} onClick={onDiscard}>
-              ทิ้งของ
-            </button>
-          </div>
+        {!canRequest ? (
+          <p className="pv-dialog__note">สิ่งของชิ้นนี้ยังไม่อาจใช้ผ่านระบบ โปรดแจ้งทีมงาน</p>
         ) : (
-          <form className="item-request-form" onSubmit={handleSubmit}>
-            <div className="form-grid">
-              <label>
-                รูปแบบการใช้
-                <select
-                  value={requestType}
-                  onChange={(event) => {
-                    setRequestType(event.target.value)
-                    setTargetCharacterId('')
-                  }}
-                >
-                  {requestTypes.map((type) => (
-                    <option key={type.value} value={type.value}>{type.label}</option>
+          <form className="pv-form" onSubmit={handleSubmit}>
+            {targetMode === 'choose' && (
+              <div className="pv-form__field">
+                <span className="pv-form__label">{form.choose}</span>
+                <div className="pv-seg" role="radiogroup" aria-label={form.choose}>
+                  {[['self', 'ตัวท่านเอง'], ['other', 'ผู้อื่น']].map(([value, label]) => (
+                    <button key={value} type="button" role="radio" aria-checked={useOn === value} className={useOn === value ? 'is-on' : ''}
+                      onClick={() => { setUseOn(value); setTargetCharacterId(''); setActorName('') }}>{label}</button>
                   ))}
-                </select>
-              </label>
+                </div>
+              </div>
+            )}
 
-              {usesCurrentCharacter ? (
-                <label>
-                  ตัวละครเป้าหมาย
-                  <select value={String(currentCharacterId)} disabled>
-                    <option value={String(currentCharacterId)}>
-                      {currentCharacter?.character_name || 'ตัวละครปัจจุบัน'}
-                    </option>
-                  </select>
-                </label>
-              ) : needsTargetSelection ? (
-                <label>
-                  ตัวละครเป้าหมาย
-                  <select
-                    required
-                    value={targetCharacterId}
-                    onChange={(event) => setTargetCharacterId(event.target.value)}
-                  >
-                    <option value="">เลือกตัวละคร</option>
-                    {characters
-                      .filter(
-                        (character) =>
-                          String(character.id) !== String(currentCharacterId),
-                      )
-                      .map((character) => (
-                        <option key={character.id} value={character.id}>
-                          {character.character_name}
-                        </option>
+            {onOther && (
+              <>
+                <div className="pv-form__row">
+                  <label>
+                    {targetMode === 'other' ? 'เป้าหมาย' : 'ผู้ใด'}
+                    <select required value={targetCharacterId} onChange={(event) => setTargetCharacterId(event.target.value)}>
+                      <option value="">เลือกตัวละคร</option>
+                      {characters
+                        .filter((character) => String(character.id) !== String(currentCharacterId))
+                        .map((character) => (
+                          <option key={character.id} value={character.id}>{character.character_name}</option>
+                        ))}
+                    </select>
+                  </label>
+                  <label>
+                    ผู้ลงมือ
+                    <select value={actorName} onChange={(event) => setActorName(event.target.value)}>
+                      <option value="">ท่านลงมือเอง</option>
+                      {followers.filter((person) => person.active !== false).map((person) => (
+                        <option key={person.id} value={person.name}>ให้ {person.name} ลงมือ</option>
                       ))}
-                  </select>
-                </label>
-              ) : null}
-            </div>
+                    </select>
+                  </label>
+                </div>
+                <div className="pv-form__warn">
+                  <b>ใช้กับผู้อื่นต้องเป็นไปได้จริง</b>
+                  <p>ท่านหรือผู้ติดตามที่ลงมือต้องอยู่ในสถานการณ์ที่ทำได้ เช่น จะวางยาพิษในอาหารของกุ้ยเฟย ต้องมีผู้สามารถเข้าใกล้เครื่องเสวย หากไม่ใช่โรลที่ตกลงกันแล้ว ทีมงานอาจส่งกลับหรือไม่อนุมัติ</p>
+                </div>
+              </>
+            )}
 
             <label>
-              ต้องการให้เกิดผลอะไร
-              <textarea
-                required
-                rows="3"
-                value={desiredEffect}
-                placeholder="เช่น เพิ่มโอกาสถูกพลิกป้ายในรอบถัดไป"
-                onChange={(event) => setDesiredEffect(event.target.value)}
-              />
+              {form.effect}
+              <textarea required rows="3" value={desiredEffect} placeholder={`เช่น ${form.example}`} onChange={(event) => setDesiredEffect(event.target.value)} />
             </label>
-
-            <div className="form-grid">
-              <label>
-                ช่องทางหรือสถานที่
-                <input
-                  value={useChannel}
-                  placeholder="เช่น ห้องบรรทม หรือกลุ่มโรล"
-                  onChange={(event) => setUseChannel(event.target.value)}
-                />
-              </label>
-              <label>
-                NPC ผู้ลงมือ (ถ้ามี)
-                <input
-                  value={actorName}
-                  placeholder="ไม่ต้องกรอกหากผู้เล่นใช้เอง"
-                  onChange={(event) => setActorName(event.target.value)}
-                />
-              </label>
-            </div>
 
             <label>
-              รายละเอียดเพิ่มเติม
-              <textarea
-                rows="2"
-                value={details}
-                placeholder="บริบท เงื่อนไข หรือข้อมูลที่สต๊าฟควรรู้"
-                onChange={(event) => setDetails(event.target.value)}
-              />
+              แนบลิงก์โรลที่ใช้สิ่งของ
+              <input type="url" required value={roleUrl} placeholder="https://" onChange={(event) => setRoleUrl(event.target.value)} />
             </label>
 
-            <div className="form-grid">
+            <details className="pv-form__more">
+              <summary>เพิ่มเติม (ไม่บังคับ)</summary>
               <label>
-                ลิงก์โรล (ถ้ามี)
-                <input
-                  type="url"
-                  value={roleUrl}
-                  placeholder="https://..."
-                  onChange={(event) => setRoleUrl(event.target.value)}
-                />
+                สถานที่
+                <input value={useChannel} onChange={(event) => setUseChannel(event.target.value)} />
               </label>
               <label>
-                การมองเห็นคำร้อง
-                <select value={secrecyLevel} onChange={(event) => setSecrecyLevel(event.target.value)}>
-                  <option value="normal">ปกติ</option>
-                  <option value="staff_only">ลับเฉพาะสต๊าฟ</option>
-                </select>
+                รายละเอียด
+                <textarea rows="2" value={details} onChange={(event) => setDetails(event.target.value)} />
               </label>
-            </div>
+            </details>
 
-            <p className="form-hint">
-              เมื่อส่งคำร้อง ไอเท็ม 1 ชิ้นจะถูกพักไว้ หากคำร้องถูกปฏิเสธสต๊าฟจะคืนให้
-            </p>
+            <p className="pv-dialog__note">ข้าน้อยจะพักของไว้ 1 ชิ้นระหว่างรอผล หากไม่อนุมัติจะคืนให้</p>
             {error && <p className="form-error">{error}</p>}
 
-            <div className="form-actions">
-              <button className="secondary-button" type="button" onClick={() => setShowForm(false)}>
-                ย้อนกลับ
-              </button>
-              <button
-                className="primary-button"
-                type="submit"
-                disabled={
-                  submitting ||
-                  !desiredEffect.trim() ||
-                  (needsTargetSelection && !targetCharacterId)
-                }
-              >
-                {submitting ? 'กำลังส่งคำร้อง...' : 'ยืนยันขอใช้ไอเท็ม'}
+            <div className="pv-form__actions">
+              <button className="pv-btn quiet" type="button" onClick={onClose}>ยกเลิก</button>
+              <button className="pv-btn main" type="submit" disabled={submitting || !ready}>
+                {submitting ? 'กำลังส่ง…' : 'ส่งคำขอใช้'}
               </button>
             </div>
           </form>
