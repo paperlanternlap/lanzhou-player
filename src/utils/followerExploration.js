@@ -4,7 +4,7 @@ function normalizeAccessValue(value) {
 
 export function canFollowerAccessLocation(follower, location) {
   const accessAreas = (follower.access_areas || []).map(normalizeAccessValue)
-  if (!accessAreas.length) return false
+  if (!accessAreas.length) return true
 
   return [
     location.short_name,

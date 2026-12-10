@@ -107,6 +107,15 @@ export default function FollowerCard({
                     </>
                   )}
                 </div>
+                {(follower.appearance || follower.personality || follower.daily_duty || follower.backstory) && (
+                  <details className="follower-profile">
+                    <summary>ประวัติผู้ติดตาม</summary>
+                    {follower.appearance && <p><b>รูปลักษณ์</b> {follower.appearance}</p>}
+                    {follower.personality && <p><b>นิสัย</b> {follower.personality}</p>}
+                    {follower.daily_duty && <p><b>งานประจำวัน</b> {follower.daily_duty}</p>}
+                    {follower.backstory && <p><b>ความเป็นมา</b> {follower.backstory}</p>}
+                  </details>
+                )}
               </div>
             </article>
           )

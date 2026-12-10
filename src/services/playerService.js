@@ -3,11 +3,11 @@ import { supabase } from '../supabase'
 const TALENT_RELATION_ERRORS = ['follower_talents']
 const FOLLOWER_FIELDS = `
   id, name, description, avatar_url, status, cost, active, follower_type,
-  owner_character_id, access_areas, weekly_mission_limit,
+  owner_character_id, access_areas, weekly_mission_limit, appearance, personality, daily_duty, backstory,
   talents:follower_talents(id, talent_key, label, modifier_percent)
 `
 const FOLLOWER_FIELDS_WITHOUT_TALENTS =
-  'id, name, description, avatar_url, status, cost, active, follower_type, owner_character_id, access_areas, weekly_mission_limit'
+  'id, name, description, avatar_url, status, cost, active, follower_type, owner_character_id, access_areas, weekly_mission_limit, appearance, personality, daily_duty, backstory'
 const rankRequirementCache = new Map()
 
 function isMissingTalentRelation(error) {
@@ -35,6 +35,7 @@ async function getAvailableFollowers() {
     .select(FOLLOWER_FIELDS)
     .is('owner_character_id', null)
     .eq('active', true)
+    .eq('source', 'shop')
 
   if (result.error && isMissingTalentRelation(result.error)) {
     result = await supabase
@@ -42,6 +43,7 @@ async function getAvailableFollowers() {
       .select(FOLLOWER_FIELDS_WITHOUT_TALENTS)
       .is('owner_character_id', null)
       .eq('active', true)
+      .eq('source', 'shop')
   }
   return result
 }

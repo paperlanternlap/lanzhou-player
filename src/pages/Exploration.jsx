@@ -153,6 +153,7 @@ export default function Exploration({ characterId, onChanged, initialFollowerId 
               <article key={mission.id}>
                 <div><strong>{mission.destination}</strong><small>{mission.follower_id == null ? 'ไปด้วยตัวเอง' : followers.find((person) => person.id === mission.follower_id)?.name || 'ผู้ติดตาม'} · {new Date(mission.started_at).toLocaleDateString('th-TH')}</small></div>
                 <span className={`exploration-status ${mission.status}`}>{mission.status === 'completed' ? 'สต๊าฟสรุปผลแล้ว' : mission.status === 'cancelled' ? 'ยกเลิก' : 'กำลังสำรวจ · รอสต๊าฟ'}</span>
+                {mission.complication && <p className="exploration-complication">สำเร็จ แต่มีเรื่องเกิดขึ้นระหว่างทาง</p>}
                 {mission.result_summary && <p>{mission.result_summary}</p>}
                 {mission.reward_item_name && <p className="exploration-reward">เข้ากระเป๋าแล้ว: {mission.reward_item_name} ×{mission.reward_quantity} <Link to="/dashboard" onClick={() => onChanged?.()}>เปิดกระเป๋า</Link></p>}
               </article>

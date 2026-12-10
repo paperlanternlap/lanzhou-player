@@ -69,7 +69,7 @@ function App() {
   // Dev only: open http://localhost:5173/?preview=promotion to see the decree without promoting anyone.
   const [promotionDecree, setPromotionDecree] = useState(() => (
     import.meta.env.DEV && new URLSearchParams(window.location.search).get('preview') === 'promotion'
-      ? { from: 'เจี๋ยอวี้', to: 'จิ่วผิน', favorRequired: 40 }
+      ? { from: 'เจี๋ยอวี๋', to: 'ชงเยวี่ยน', favorRequired: 40 }
       : null
   ))
   const shopDataLoaded = useRef(false)
