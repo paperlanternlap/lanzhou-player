@@ -1,4 +1,4 @@
-.exploration-page { position: fixed; inset: 0; height: 100dvh; padding: 16px 20px; margin: 0; display: grid; grid-template-rows: auto auto minmax(0, 1fr); overflow: hidden; background: #f3eee6; font-size: 13px; }
+.exploration-page { position: fixed; inset: 0; height: 100dvh; padding: 16px 20px; margin: 0; display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 12px; overflow: hidden; background: #f3eee6; font-size: 13px; }
 .exploration-header { display: flex; justify-content: space-between; align-items: center; gap: 20px; }
 .exploration-header h1 { margin: 2px 0 4px; font-size: clamp(20px, 2vw, 26px); }
 .exploration-header p { color: #7f7469; margin: 0; }
@@ -68,3 +68,265 @@
 .exploration-place-list button { border-radius: 1px; }
 .exploration-place-list button:hover { background: rgb(83 102 95 / 8%); }
 .exploration-place-list button[aria-pressed=true] { color: #354d47; background: #e4e5dc; box-shadow: inset 3px 0 0 #9a473d; }
+
+/* ══ ตีมผู้เล่น (หยก ขาว มุมมน) ══ */
+.exploration-page { background: #f6f6f3; background-image: none; color: #1d2320; }
+.exploration-header h1 { display: flex; align-items: center; color: #1d2320; }
+.exploration-header .exploration-back-button { border: 0; border-radius: 999px; background: #fff; color: #2a7a62; font-weight: 600; box-shadow: 0 1px 2px rgba(20, 60, 45, .06), 0 6px 18px -8px rgba(20, 60, 45, .18); }
+.exploration-map-pane .palace-map { border: 0; border-radius: 16px; background: #fff; box-shadow: 0 1px 2px rgba(20, 60, 45, .06), 0 6px 18px -8px rgba(20, 60, 45, .18); }
+.exploration-map-pane .palace-map-toolbar { background: #fff; border-bottom: 1px solid #eeefeb; }
+.exploration-map-pane .palace-map-toolbar button { border: 0; border-radius: 999px; background: #f0f1ee; color: #6b736f; padding: 6px 12px; }
+.exploration-map-pane .palace-map-tabs button[aria-pressed=true] { background: #3f9b7f; color: #fff; }
+.exploration-sidebar { border: 0; border-radius: 16px; background: #fff; background-image: none; box-shadow: 0 1px 2px rgba(20, 60, 45, .06), 0 6px 18px -8px rgba(20, 60, 45, .18); }
+.exploration-panel-tabs { margin: 8px 10px 0; padding: 4px; gap: 4px; border: 0; border-radius: 999px; background: #f0f1ee; }
+.exploration-panel-tabs button { border-radius: 999px; color: #6b736f; padding: 7px 4px; }
+.exploration-panel-tabs button[aria-pressed=true] { background: #fff; color: #2a7a62; box-shadow: 0 1px 3px rgba(20, 60, 45, .15); }
+.exploration-place-list button { border-radius: 10px; }
+.exploration-place-list button:hover { background: #f4faf7; }
+.exploration-place-list button[aria-pressed=true] { color: #2a7a62; background: #e8f4ef; box-shadow: none; }
+.exploration-place-list small { color: #2a7a62; }
+.exploration-sidebar .eyebrow { color: #3f9b7f; }
+.exploration-status.completed { border-radius: 999px; background: #e8f4ef; color: #2a7a62; }
+.exploration-sidebar .primary-button { border: 0; border-radius: 999px; background: #3f9b7f; color: #fff; font-weight: 600; box-shadow: 0 2px 6px -2px rgba(42, 122, 98, .5); }
+.exploration-sidebar .primary-button:disabled { background: #e3e7e4; color: #a3aaa6; box-shadow: none; }
+.ex-closed { margin: 10px 0 0; padding: 12px 14px; border-radius: 12px; background: #f6f6f3; color: #6b736f; font-size: 12.5px; }
+
+.ex-time__note { margin: 6px 14px 0; font-size: 12px; color: #6b736f; }
+.ex-time__note b { color: #2a7a62; }
+.ex-secret { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 8px; padding: 10px 12px; border-radius: 14px; background: #2b3140; color: #eef0f4; font-size: 12px; }
+.ex-secret button { padding: 5px 12px; border: 1px solid #5a637a; border-radius: 999px; background: none; color: inherit; font: inherit; cursor: pointer; }
+.ex-secret button[aria-pressed="true"] { background: #f2e4b5; border-color: #f2e4b5; color: #2b3140; }
+.ex-risk { margin: 8px 0; padding: 9px 12px; border-radius: 12px; background: #eef0f5; color: #434c63; font-size: 12px; }
+.ex-night-note { padding: 7px 10px; border-radius: 10px; background: #eef0f5; color: #434c63; }
+
+/* ── แถวเลือกผู้ไป ── */
+.exploration-sidebar .ex-pick { display: grid; gap: 6px; margin: 12px 0; }
+.exploration-sidebar .ex-pick__head { display: flex; justify-content: space-between; align-items: baseline; font-size: 13px; }
+.exploration-sidebar .ex-pick__head button { border: 0; background: none; padding: 2px 0; color: #3f9b7f; font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; }
+.exploration-sidebar .ex-pick__hint { margin: 0 0 2px; font-size: 11.5px; color: #a3aaa6; }
+.exploration-sidebar label.ex-pick__row { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid #eeefeb; border-radius: 12px; background: #fff; font-weight: 400; cursor: pointer; transition: border-color .2s, background .2s; }
+.exploration-sidebar label.ex-pick__row:hover:not(.is-off) { border-color: #cfe6db; }
+.exploration-sidebar label.ex-pick__row:has(input:checked) { border-color: #3f9b7f; background: #e8f4ef; }
+.exploration-sidebar label.ex-pick__row.is-off { cursor: default; background: #f6f6f3; border-color: transparent; }
+.exploration-sidebar .ex-pick__row input[type="checkbox"] { flex: none; width: 17px; height: 17px; margin: 0; padding: 0; accent-color: #3f9b7f; }
+.exploration-sidebar .ex-pick__name { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 3px 6px; font-size: 13.5px; font-weight: 600; color: #1d2320; }
+.exploration-sidebar .ex-pick__row.is-off .ex-pick__name { color: #a3aaa6; font-weight: 500; }
+.exploration-sidebar .ex-pick__trait { font-style: normal; font-size: 10.5px; font-weight: 500; padding: 1px 7px; border-radius: 999px; background: #e8f4ef; color: #2a7a62; }
+.exploration-sidebar .ex-pick__trait.flaw { background: #fdeeec; color: #d9483b; }
+.exploration-sidebar .ex-pick__side { flex: none; font-size: 11.5px; font-weight: 400; color: #a3aaa6; white-space: nowrap; }
+.exploration-sidebar .ex-pick__row:not(.is-off) .ex-pick__side { padding: 2px 9px; border-radius: 999px; background: #fbf3e2; color: #c08a2e; font-weight: 700; font-size: 12px; }
+.is-night .exploration-sidebar label.ex-pick__row:has(input:checked) { border-color: #434c63; background: #eef0f5; }
+
+/* ── ปุ่มวิธีสำรวจ ── */
+.ex-help { position: relative; display: inline-flex; margin-left: 8px; }
+.ex-help__btn { display: inline-grid; place-items: center; width: 26px; height: 26px; padding: 0; border: 0; border-radius: 50%; background: #e8f4ef; color: #2a7a62; cursor: help; transition: background .2s, color .2s; }
+.ex-help__btn:hover, .ex-help__btn:focus-visible { background: #3f9b7f; color: #fff; outline: none; }
+.ex-help__tip { position: absolute; top: calc(100% + 10px); left: -10px; z-index: 30; width: min(320px, calc(100vw - 24px)); padding: 14px 16px; border-radius: 14px; background: #fff; box-shadow: 0 12px 32px -10px rgba(20, 60, 45, .35); color: #1d2320; font-size: 12.5px; font-weight: 400; line-height: 1.6; opacity: 0; visibility: hidden; transform: translateY(-4px); transition: opacity .18s, transform .18s, visibility .18s; }
+.ex-help__tip b { display: block; margin-bottom: 4px; color: #2a7a62; font-size: 13px; }
+.ex-help__tip ol { margin: 0 0 8px; padding-left: 18px; }
+.ex-help__tip small { display: block; padding: 8px 10px; border-radius: 10px; background: #f6f6f3; color: #6b736f; font-size: 11.5px; }
+.ex-help:hover .ex-help__tip, .ex-help:focus-within .ex-help__tip { opacity: 1; visibility: visible; transform: none; }
+
+/* ── มือถือ ── */
+@media (max-width: 760px) {
+  .exploration-page { position: static; height: auto; min-height: 100dvh; overflow: visible; display: block; padding: 12px; }
+  .exploration-header { margin-bottom: 10px; }
+  .exploration-workspace { display: flex; flex-direction: column; gap: 10px; }
+  .exploration-map-pane .palace-map { height: auto; }
+  .exploration-map-pane .palace-map-scroll { height: auto; max-height: 62vw; flex: none; }
+  .exploration-sidebar { overflow: visible; }
+  .exploration-panel-content { overflow: visible; }
+  .ex-help { position: static; }
+  .ex-help__tip { left: 12px; right: 12px; top: 56px; width: auto; }
+}
+
+/* ── ท้ายแผงขวา ── */
+.exploration-sidebar { overflow: hidden; }
+.exploration-place, .exploration-directory, .exploration-history { background: transparent; }
+.exploration-panel-content { padding-bottom: 6px; }
+.ex-time__note { margin: 8px 14px 0; }
+
+/* ── สวิตช์กลางวัน/ยามค่ำ ── */
+.exploration-map-pane .palace-map-toolbar .ex-daynight { position: relative; display: inline-flex; align-items: center; gap: 8px; height: 34px; padding: 3px 14px 3px 3px; border: 0; border-radius: 999px; overflow: hidden; background: linear-gradient(90deg, #fbe7b4, #f6d58a); color: #8a5a12; font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; transition: background .5s, color .5s, padding .4s; }
+.exploration-map-pane .palace-map-toolbar .ex-daynight.is-night { padding: 3px 3px 3px 14px; flex-direction: row-reverse; background: linear-gradient(90deg, #1f2536, #39425c); color: #f2e4b5; }
+.ex-daynight__thumb { position: relative; z-index: 1; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, .2); transition: background .5s, transform .5s cubic-bezier(.5, 1.6, .5, 1); }
+.ex-daynight.is-night .ex-daynight__thumb { background: #eef0f6; transform: rotate(-360deg); }
+.ex-daynight__sun, .ex-daynight__moon { position: absolute; display: grid; place-items: center; transition: opacity .35s, transform .5s; }
+.ex-daynight__sun { color: #e0a024; }
+.ex-daynight__sun svg { animation: ex-spin 12s linear infinite; }
+.ex-daynight__moon { color: #8a5a12; transform-origin: 50% 0; opacity: 0; transform: scale(.4) rotate(-90deg); }
+.ex-daynight.is-night .ex-daynight__sun { opacity: 0; transform: scale(.4) rotate(90deg); }
+.ex-daynight.is-night .ex-daynight__moon { opacity: 1; transform: none; }
+.ex-daynight__label { position: relative; z-index: 1; }
+.ex-daynight__sky { position: absolute; inset: 0; pointer-events: none; }
+.ex-daynight__sky i { position: absolute; width: 2px; height: 2px; border-radius: 50%; background: #fff; opacity: 0; transition: opacity .6s; }
+.ex-daynight__sky i:nth-child(1) { top: 8px; left: 22%; }
+.ex-daynight__sky i:nth-child(2) { top: 20px; left: 40%; }
+.ex-daynight__sky i:nth-child(3) { top: 11px; left: 58%; }
+.ex-daynight.is-night .ex-daynight__sky i { opacity: .9; animation: ex-twinkle 2.4s ease-in-out infinite; }
+.ex-daynight.is-night .ex-daynight__sky i:nth-child(2) { animation-delay: .8s; }
+.ex-daynight.is-night .ex-daynight__sky i:nth-child(3) { animation-delay: 1.6s; }
+.ex-daynight:focus-visible { outline: 2px solid #3f9b7f; outline-offset: 2px; }
+
+/* ── แผนที่ยามค่ำ ── */
+.palace-map-canvas img { transition: filter .7s ease; }
+.palace-map.is-night .palace-map-canvas img { filter: brightness(.62) saturate(.7) hue-rotate(190deg); }
+.palace-map-night { position: absolute; inset: 0; pointer-events: none; opacity: 0; background: radial-gradient(ellipse at 50% 40%, transparent 35%, rgba(16, 20, 40, .45) 100%); transition: opacity .7s ease; }
+.palace-map.is-night .palace-map-night { opacity: 1; }
+.palace-map-night i { position: absolute; width: 3px; height: 3px; border-radius: 50%; background: #fff6d6; box-shadow: 0 0 6px #fff6d6; opacity: 0; }
+.palace-map.is-night .palace-map-night i { animation: ex-twinkle 3s ease-in-out infinite; }
+.palace-map-night i:nth-child(1) { top: 6%; left: 12%; }
+.palace-map-night i:nth-child(2) { top: 10%; left: 46%; animation-delay: .6s; }
+.palace-map-night i:nth-child(3) { top: 4%; left: 78%; animation-delay: 1.2s; }
+.palace-map-night i:nth-child(4) { top: 94%; left: 30%; animation-delay: 1.8s; }
+.palace-map-night i:nth-child(5) { top: 92%; left: 88%; animation-delay: 2.4s; }
+.palace-map-night i:nth-child(6) { top: 50%; left: 3%; animation-delay: .3s; }
+.palace-map.is-night .palace-map-pin { box-shadow: 0 0 0 2px rgba(255, 246, 214, .25), 0 0 10px rgba(255, 220, 140, .35); }
+@keyframes ex-spin { to { transform: rotate(360deg); } }
+@keyframes ex-twinkle { 0%, 100% { opacity: .15; } 50% { opacity: .95; } }
+@media (prefers-reduced-motion: reduce) {
+  .ex-daynight *, .palace-map-night i, .palace-map-canvas img { animation: none !important; transition: none !important; }
+}
+
+/* โคมไฟจีน */
+.ex-daynight.is-night .ex-daynight__thumb { background: radial-gradient(circle, #fff3d0 0%, #ffe2a0 60%, #f3c46a 100%); box-shadow: 0 0 10px 2px rgba(255, 190, 90, .55); }
+.ex-daynight.is-night .ex-daynight__moon svg { transform-origin: 50% 0; animation: ex-sway 2.8s ease-in-out infinite; }
+@keyframes ex-sway { 0%, 100% { transform: rotate(-7deg); } 50% { transform: rotate(7deg); } }
+
+/* ── มือถือ: สัดส่วนแผนที่ ── */
+@media (max-width: 760px) {
+  .exploration-map-pane .palace-map-scroll { max-height: none; aspect-ratio: 3372 / 2173; }
+  .exploration-map-pane .palace-map-toolbar { display: grid; grid-template-columns: 1fr auto; gap: 8px; padding: 10px; }
+  .exploration-map-pane .palace-map-tabs { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; }
+  .exploration-map-pane .palace-map-tabs button { padding: 7px 6px; }
+  .exploration-map-pane .palace-map-toolbar .ex-daynight { justify-self: start; }
+  .exploration-map-pane .palace-map-zoom button { width: 34px; height: 34px; padding: 0; }
+  .exploration-map-pane .palace-map-legend { gap: 4px 10px; padding: 6px 10px 8px; font-size: 10.5px; line-height: 1.5; }
+  .exploration-map-pane .palace-map-canvas { --map-pin-size: 19px !important; }
+  .exploration-map-pane .palace-map-pin { font-size: 9.5px; }
+}
+
+/* ── คำบรรยายยาว ── */
+.ex-desc .exploration-place-description { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; margin: 6px 0 0; white-space: pre-line; color: #4a524e; line-height: 1.65; }
+.ex-desc.is-open .exploration-place-description { display: block; -webkit-line-clamp: unset; }
+.ex-desc__more { margin: 2px 0 8px; padding: 0; border: 0; background: none; color: #3f9b7f; font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; }
+.ex-help__legend { display: flex !important; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin-bottom: 6px; background: #e8f4ef !important; color: #2a7a62 !important; }
+.ex-help__legend .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+.ex-help__legend .dot.green { background: #2f6b4f; }
+.ex-help__legend .dot.gold { background: #e8b94a; margin-left: 6px; }
+
+/* ── มือถือ: แผนที่ล็อกด้านบน แผงเลื่อนเอง ── */
+@media (max-width: 760px) {
+  .exploration-page { position: fixed; inset: 0; height: 100dvh; overflow: hidden; display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 8px; padding: 10px 10px 0; }
+  .exploration-header { margin: 0; }
+  .exploration-header h1 { font-size: 17px; }
+  .exploration-header .exploration-back-button { min-height: 32px; padding: 6px 12px; }
+  .exploration-workspace { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 8px; min-height: 0; }
+  .exploration-sidebar { min-height: 0; border-radius: 16px 16px 0 0; }
+  .exploration-panel-content { overflow-y: auto; -webkit-overflow-scrolling: touch; padding-bottom: 24px; }
+  .exploration-panel-tabs { margin: 8px 8px 0; }
+  .exploration-panel-tabs button { padding: 6px 4px; }
+  .exploration-map-pane .palace-map-toolbar { display: flex; flex-wrap: nowrap; align-items: center; gap: 6px; padding: 8px; }
+  .exploration-map-pane .palace-map-tabs { display: flex; flex: 1; gap: 4px; padding: 3px; border-radius: 999px; background: #f0f1ee; }
+  .exploration-map-pane .palace-map-tabs button { flex: 1; padding: 5px 4px; font-size: 12px; }
+  .exploration-map-pane .palace-map-tabs button:not([aria-pressed=true]) { background: none; }
+  .pm-long { display: none; }
+  .exploration-map-pane .palace-map-toolbar .ex-daynight { height: 32px; padding: 2px; gap: 0; }
+  .exploration-map-pane .palace-map-toolbar .ex-daynight.is-night { padding: 2px; }
+  .ex-daynight__label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .exploration-map-pane .palace-map-zoom { gap: 4px; }
+  .exploration-map-pane .palace-map-zoom button { width: 30px; height: 30px; }
+  .exploration-map-pane .palace-map-legend { display: none; }
+  .exploration-map-pane .palace-map { border-radius: 14px; }
+  .ex-help__tip { top: 50px; }
+}
+@media (max-width: 760px) {
+  .exploration-map-pane .palace-map-toolbar .ex-daynight { width: 58px; justify-content: flex-start; }
+}
+@media (max-width: 760px) {
+  .exploration-map-pane .palace-map-toolbar .ex-daynight { width: auto; gap: 6px; padding: 2px 10px 2px 2px; font-size: 11.5px; }
+  .exploration-map-pane .palace-map-toolbar .ex-daynight.is-night { padding: 2px 2px 2px 10px; }
+  .ex-daynight__label { position: relative; width: auto; height: auto; overflow: visible; clip: auto; white-space: nowrap; }
+  .exploration-map-pane .palace-map-tabs button { font-size: 11.5px; }
+}
+
+/* ── สถานะผู้ไป ── */
+.exploration-sidebar .ex-pick__chance { flex: none; padding: 2px 9px; border-radius: 999px; background: #fbf3e2; color: #c08a2e; font-weight: 700; font-size: 12px; }
+.exploration-sidebar .ex-pick__row.is-off { cursor: default; padding: 8px 12px; background: #f6f6f3; border-color: transparent; }
+.ex-state-icon { flex: none; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; font-size: 11px; background: #eceeea; color: #8a918d; }
+.ex-state-icon.away { background: #e6effa; color: #3c6ea8; }
+.ex-state-icon.bad { background: #fdeeec; color: #d9483b; }
+.ex-state { flex: none; padding: 2px 9px; border-radius: 999px; font-size: 11px; white-space: nowrap; background: #eceeea; color: #8a918d; }
+.ex-state.away { background: #e6effa; color: #3c6ea8; }
+.ex-state.bad { background: #fdeeec; color: #d9483b; }
+.ex-busy-toggle { justify-self: start; margin-top: 4px; padding: 4px 2px; border: 0; background: none; color: #6b736f; font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; }
+.ex-empty { display: grid; gap: 10px; padding: 14px; border-radius: 12px; background: #f4faf7; border: 1px solid #cfe6db; }
+.ex-empty p { margin: 0; font-size: 12.5px; color: #4a524e; line-height: 1.6; }
+.ex-empty b { display: block; color: #2a7a62; font-size: 13.5px; }
+.ex-empty button { justify-self: start; padding: 7px 16px; border: 0; border-radius: 999px; background: #3f9b7f; color: #fff; font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; }
+.ex-msg { margin: 10px 0 0; padding: 10px 12px; border-radius: 12px; font-size: 12.5px; line-height: 1.55; }
+.ex-msg p { margin: 0; }
+.ex-msg.ok { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: #e8f4ef; color: #2a7a62; font-weight: 600; }
+.ex-msg.ok button { flex: none; padding: 4px 12px; border: 1px solid #3f9b7f; border-radius: 999px; background: #fff; color: #2a7a62; font: inherit; font-size: 12px; cursor: pointer; }
+.ex-msg.bad { background: #fdeeec; color: #b23a2f; }
+.ex-msg.warn { background: #fbf3e2; color: #8a6420; }
+.ex-access-note { margin: 10px 2px 0; font-size: 11.5px; color: #a3aaa6; }
+.exploration-sidebar .primary-button { width: 100%; min-height: 44px; padding: 10px 20px; font-size: 15px; font-weight: 700; }
+.exploration-sidebar .primary-button:disabled { opacity: 1; cursor: not-allowed; }
+
+/* ── การ์ดเลือกผู้ไป ── */
+.exploration-sidebar label.ex-card { position: relative; gap: 10px; min-height: 52px; padding: 10px 12px; border: 1.5px solid #eeefeb; border-radius: 14px; background: #fff; box-shadow: 0 1px 2px rgba(20, 60, 45, .05); transition: border-color .18s, background .18s, transform .12s, box-shadow .18s; -webkit-tap-highlight-color: transparent; user-select: none; }
+.exploration-sidebar label.ex-card:active { transform: scale(.985); }
+.exploration-sidebar label.ex-card.is-picked { border-color: #3f9b7f; background: #f1f9f6; box-shadow: 0 4px 12px -6px rgba(42, 122, 98, .45); }
+.exploration-sidebar .ex-card__input { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
+.exploration-sidebar label.ex-card:has(.ex-card__input:focus-visible) { outline: 2px solid #3f9b7f; outline-offset: 2px; }
+.ex-card__avatar { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: #e8f4ef; color: #2a7a62; font-size: 14px; font-weight: 700; }
+.ex-card.is-picked .ex-card__avatar { background: #3f9b7f; color: #fff; }
+.ex-card__check { flex: none; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid #d6dbd8; color: transparent; transition: background .18s, border-color .18s, color .18s, transform .2s cubic-bezier(.5, 1.8, .5, 1); }
+.ex-card.is-picked .ex-card__check { background: #3f9b7f; border-color: #3f9b7f; color: #fff; transform: scale(1.08); }
+.is-night .exploration-sidebar label.ex-card.is-picked { border-color: #434c63; background: #eef0f5; }
+.is-night .ex-card.is-picked .ex-card__check, .is-night .ex-card.is-picked .ex-card__avatar { background: #434c63; border-color: #434c63; }
+
+/* ── การ์ดแบบเรียบ ── */
+.ex-card__body { flex: 1; min-width: 0; display: grid; gap: 1px; }
+.ex-card__name { font-size: 14px; font-weight: 600; color: #1d2320; }
+.ex-card__traits { font-size: 11.5px; color: #a3aaa6; line-height: 1.4; }
+.ex-card__traits .talent { color: #2a7a62; }
+.ex-card__traits .flaw { color: #d9483b; }
+.ex-card__chance { flex: none; font-size: 15px; font-weight: 700; color: #c08a2e; }
+.ex-card.is-picked .ex-card__chance { color: #2a7a62; }
+.is-night .ex-card.is-picked .ex-card__chance { color: #434c63; }
+
+/* ── สวิตช์บนจอคอม ── */
+@media (min-width: 761px) {
+  .exploration-map-pane .palace-map-toolbar { align-items: center; }
+  .exploration-map-pane .palace-map-toolbar .ex-daynight { margin-left: auto; height: 30px; padding: 2px 12px 2px 2px; gap: 6px; font-size: 12px; box-shadow: inset 0 0 0 1px rgba(192, 138, 46, .25); }
+  .exploration-map-pane .palace-map-toolbar .ex-daynight.is-night { padding: 2px 2px 2px 12px; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08); }
+  .exploration-map-pane .palace-map-toolbar .ex-daynight .ex-daynight__thumb { width: 26px; height: 26px; }
+  .exploration-map-pane .palace-map-toolbar .ex-daynight svg { width: 16px; height: 16px; }
+  .exploration-map-pane .palace-map-zoom { margin-left: 8px; padding-left: 10px; border-left: 1px solid #eeefeb; }
+  .exploration-map-pane .palace-map-zoom button { width: 30px; height: 30px; padding: 0; }
+}
+
+.ex-wait-lantern { vertical-align: -4px; margin-right: 4px; }
+.exploration-status:has(.ex-wait-lantern) { display: inline-flex; align-items: center; }
+.ex-night-note { display: flex; align-items: flex-start; gap: 8px; }
+.ex-night-note .mt { margin-top: -2px; stroke: #434c63; }
+
+/* ไอคอนประเภทคนในวงกลมของการ์ด */
+.exploration-sidebar .ex-card__check { width: 34px; height: 34px; border: 0; background: #e8f4ef; color: #2a7a62; }
+.exploration-sidebar .ex-card.is-picked .ex-card__check { background: #3f9b7f; color: #fff; }
+.is-night .exploration-sidebar .ex-card__check { background: #eef0f5; color: #434c63; }
+
+/* ── แถวคนที่ไม่ว่าง ── */
+.ex-busy { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 14px; background: #f6f6f3; }
+.ex-busy__face { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: #eceeea; color: #8a918d; }
+.ex-busy__body { flex: 1; min-width: 0; display: grid; gap: 1px; }
+.ex-busy__body b { font-size: 13.5px; font-weight: 600; color: #6b736f; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ex-busy__state { display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; color: #8a918d; white-space: nowrap; }
+.ex-busy__state svg { flex: none; }
+.ex-busy__state.away { color: #c08a2e; }
+.ex-busy__state.bad { color: #d9483b; }
+.ex-busy__state.lock { color: #8a918d; }
+.ex-busy__state.done { color: #3f9b7f; }
+.ex-busy + .ex-busy { margin-top: 0; }

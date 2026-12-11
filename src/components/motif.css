@@ -1,0 +1,53 @@
+/* ไอคอนเคลื่อนไหวแนวจีนโบราณ: เส้นบางสีหยก ขยับเบา เล่นครั้งเดียว ยกเว้นโคมตอนรอ */
+.mt { display: inline-block; flex: none; overflow: visible; fill: none; stroke: #3f9b7f; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.mt .mt-soft { stroke-opacity: .5; }
+
+/* โคม: แกว่งช้า แสงวูบวาบ (วนจนกว่าจะเลิกแสดง) */
+.mt-lantern .mt-lantern__body { transform-origin: 24px 3px; }
+.mt-lantern .mt-lantern__glow { fill: #f2c46a; stroke: none; opacity: .18; }
+.mt-lantern.is-play .mt-lantern__body { animation: mt-sway 3.2s ease-in-out infinite; }
+.mt-lantern.is-play .mt-lantern__glow { animation: mt-flicker 2.4s ease-in-out infinite; }
+@keyframes mt-sway { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(5deg); } }
+@keyframes mt-flicker { 0%, 100% { opacity: .14; } 40% { opacity: .32; } 60% { opacity: .22; } }
+
+/* พู่กัน: ลากหมึกเป็นเครื่องหมายถูก */
+.mt-brush .mt-brush__ink { stroke: #2a7a62; stroke-width: 2.6; stroke-dasharray: 1; stroke-dashoffset: 0; }
+.mt-brush.is-play .mt-brush__ink { stroke-dashoffset: 1; animation: mt-ink .8s cubic-bezier(.6, 0, .3, 1) .15s forwards; }
+.mt-brush.is-play .mt-brush__tool { animation: mt-brush-move .95s ease-in-out both; }
+@keyframes mt-ink { to { stroke-dashoffset: 0; } }
+@keyframes mt-brush-move { 0% { transform: translate(-23px, 9px); opacity: 0; } 15% { opacity: 1; } 30% { transform: translate(-23px, 9px); } 55% { transform: translate(-15.5px, 16.5px); } 100% { transform: none; } }
+
+/* ปิ่นโต: ฝายกนิด ไอลอย */
+.mt-bento .mt-bento__steam { opacity: 0; }
+.mt-bento.is-play .mt-bento__lid { animation: mt-lid .9s ease-in-out both; }
+.mt-bento.is-play .mt-bento__steam { animation: mt-steam 1.4s ease-out .35s both; }
+@keyframes mt-lid { 0%, 100% { transform: none; } 40%, 60% { transform: translateY(-3px) rotate(-4deg); } }
+@keyframes mt-steam { 0% { opacity: 0; transform: translateY(4px); } 40% { opacity: .9; } 100% { opacity: 0; transform: translateY(-4px); } }
+
+/* กล่องข่าว: ฝาเผยอ ม้วนข่าวโผล่ */
+.mt-newsbox .mt-news__lid { transform-origin: 10px 24px; }
+.mt-newsbox.is-play .mt-news__lid { animation: mt-news-lid 1s ease-in-out both; }
+.mt-newsbox.is-play .mt-news__scroll { animation: mt-news-scroll 1s ease-out .2s both; }
+@keyframes mt-news-lid { 0% { transform: none; } 45%, 100% { transform: rotate(-96deg); } }
+@keyframes mt-news-scroll { 0%, 25% { transform: translateY(14px); } 100% { transform: none; } }
+
+/* ไผ่: ใบไหวตามลมช้าๆ (หน้าว่าง) */
+.mt-bamboo .mt-bamboo__leaf--a { transform-origin: 17px 15px; }
+.mt-bamboo .mt-bamboo__leaf--b { transform-origin: 17px 25px; }
+.mt-bamboo .mt-bamboo__leaf--c { transform-origin: 30px 22px; }
+.mt-bamboo.is-play .mt-bamboo__leaf { animation: mt-leaf 4.5s ease-in-out infinite; }
+.mt-bamboo.is-play .mt-bamboo__leaf--b { animation-delay: -1.5s; }
+.mt-bamboo.is-play .mt-bamboo__leaf--c { animation-delay: -3s; }
+@keyframes mt-leaf { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(7deg); } }
+
+/* ดอกไม้: ดอกตูมบาน */
+.mt-flower .mt-flower__bloom { transform-origin: 24px 24px; stroke: #d98ea0; }
+.mt-flower .mt-flower__heart { fill: #e9cf98; stroke: none; }
+.mt-flower.is-play .mt-flower__bloom { animation: mt-bloom 1.1s cubic-bezier(.3, 1.4, .5, 1) both; }
+@keyframes mt-bloom { 0% { transform: scale(.25) rotate(-40deg); opacity: 0; } 60% { opacity: 1; } 100% { transform: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .mt * { animation: none !important; }
+  .mt-brush .mt-brush__ink { stroke-dashoffset: 0 !important; }
+  .mt-bento .mt-bento__steam { opacity: .6; }
+}

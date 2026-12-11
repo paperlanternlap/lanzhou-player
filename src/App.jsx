@@ -59,6 +59,7 @@ const DiscardItemModal = lazy(() => import('./components/DiscardItemModal'))
 const NpcPurchaseRollModal = lazy(() => import('./components/NpcPurchaseRollModal'))
 const SealDecree = lazy(() => import('./components/SealDecree'))
 import Toaster from './components/Toaster'
+import Motif from './components/Motif'
 import { toast } from './utils/toast'
 const ShopDialog = lazy(() => import('./components/ShopDialog'))
 const ContactDialog = lazy(() => import('./components/ContactDialog'))
@@ -513,7 +514,7 @@ function App() {
     <Navigate to="/login" replace />
   ) : !character ? (
     <div className="loading-page">
-      <span className="loading-seal">蘭</span>
+      <Motif name="lantern" size={64} />
       <p>ข้าน้อยกำลังเปิดประตูตำหนัก…</p>
     </div>
   ) : (
@@ -651,6 +652,7 @@ function App() {
           actionLabel="รับพระราชโองการ"
           onClose={() => setPromotionDecree(null)}
         >
+          <Motif name="flower" size={56} className="decree-flower" />
           <div className="decree-route">
             <span>{promotionDecree.from}</span>
             <b aria-label="เป็น">→</b>
@@ -785,7 +787,7 @@ function App() {
       />
       <Route path="/dashboard" element={dashboard} />
       <Route path="/exploration" element={
-        <Suspense fallback={<div className="loading-page">กำลังเปิดแผนที่…</div>}>
+        <Suspense fallback={<div className="loading-page"><Motif name="lantern" size={64} /><p>กำลังเปิดแผนที่…</p></div>}>
           <Exploration key={characterId || 'visitor'} characterId={characterId} initialFollowerId={mapFollowerId} initialTab={explorationTab}
             onChanged={() => Promise.all([loadFollowers(), loadInventory(), loadActivities()])} />
         </Suspense>

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { toast } from '../utils/toast'
 import {
+  getDropPoints,
   searchTransferRecipients,
   transferCharacterItem,
 } from '../services/itemTransferService'
@@ -18,6 +19,16 @@ export default function ItemTransferModal({
   const [searching, setSearching] = useState(false)
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState('')
+  const [dropPoints, setDropPoints] = useState([])
+  const [dropPoint, setDropPoint] = useState('')
+  const isSecret = item.use_category === 'secret'
+
+  useEffect(() => {
+    if (!isSecret) return undefined
+    let alive = true
+    getDropPoints(currentCharacterId).then(({ data }) => { if (alive) setDropPoints(data || []) })
+    return () => { alive = false }
+  }, [currentCharacterId, isSecret])
 
   useEffect(() => {
     const cleanQuery = query.trim()
@@ -54,12 +65,17 @@ export default function ItemTransferModal({
       recipientId: selected.id,
       itemId: item.item_id,
       quantity,
+      dropPoint: dropPoint || null,
     })
     setSubmitting(false)
 
     if (transferError) {
       setError(
-        transferError.message?.includes('Insufficient')
+        transferError.message?.includes('Drop point closed')
+          ? 'จุดนี้ยามเพิ่มเวรอยู่ โปรดเลือกทางอื่น'
+          : transferError.message?.includes('Drop point locked')
+            ? 'ท่านยังไม่รู้ทางไปจุดนี้'
+          : transferError.message?.includes('Insufficient')
           ? 'สิ่งของในคลังไม่พอ โปรดรีเฟรชหน้า'
           : transferError.message?.includes('not transferable')
             ? 'ขออภัย สิ่งของชิ้นนี้ไม่อาจมอบแก่ผู้อื่น'
@@ -68,7 +84,8 @@ export default function ItemTransferModal({
       return
     }
 
-    if (transferResult?.rumor) toast(`มอบแล้ว แต่มีคนเห็น (ทอยได้ ${transferResult.roll}) · ข่าวลือ: ${transferResult.rumor}`)
+    if (transferResult?.seized) toast(`ของถูกยามยึดระหว่างทาง (ทอยได้ ${transferResult.roll}) ผู้รับไม่ได้ของ จุดนี้ปิด 7 วัน`)
+    else if (transferResult?.rumor) toast(`มอบแล้ว แต่มีคนเห็น (ทอยได้ ${transferResult.roll}) · ข่าวลือ: ${transferResult.rumor}`)
     else if (transferResult?.roll) toast(`มอบแล้ว ไม่มีใครเห็น (ทอยได้ ${transferResult.roll})`)
     await onTransferred?.()
   }
@@ -122,7 +139,40 @@ export default function ItemTransferModal({
             </div>
           )}
 
-          {item.use_category === 'secret' && <p className="pv-give__note">ของลับ: ถ้าผู้รับอยู่ต่างตำหนัก ต้องทอยว่ามีคนเห็นไหม (รอด 60%) ไม่รอดจะเกิดข่าวลือว่ามีการส่งของให้กัน</p>}
+          {isSecret && (
+            <fieldset className="pv-drop">
+              <legend>ส่งทางไหน</legend>
+              <p className="pv-drop__hint">ส่งข้ามตำหนักต้องทอยว่ามีคนเห็นไหม</p>
+              <label className={dropPoint === '' ? 'is-on' : ''}>
+                <input type="radio" name="drop" checked={dropPoint === ''} onChange={() => setDropPoint('')} />
+                <span className="pv-drop__text">
+                  <b>ส่งให้กับมือ</b>
+                  <small>ถ้ามีคนเห็น ข่าวลือจะเอ่ยชื่อท่านและผู้รับ</small>
+                </span>
+                <em className="pv-drop__pct">ไม่มีใครเห็น 60%</em>
+              </label>
+              {dropPoints.filter((point) => point.unlocked).map((point) => {
+                const closed = point.closed_until && new Date(point.closed_until) > new Date()
+                return (
+                  <label key={point.code} className={`${dropPoint === point.code ? 'is-on' : ''}${closed ? ' is-off' : ''}`}>
+                    <input type="radio" name="drop" disabled={closed} checked={dropPoint === point.code} onChange={() => setDropPoint(point.code)} />
+                    <span className="pv-drop__text">
+                      <b>{point.name}</b>
+                      <small>
+                        {closed
+                          ? `ยามเพิ่มเวร ใช้ได้อีกครั้ง ${new Date(point.closed_until).toLocaleDateString('th-TH')}`
+                          : `${point.description} ถ้ามีคนเห็น ข่าวลือไม่เอ่ยชื่อใคร แต่ถ้าทอยได้ 1–5 ของจะถูกยึด`}
+                      </small>
+                    </span>
+                    <em className="pv-drop__pct">ไม่มีใครเห็น {point.safe_percent}%</em>
+                  </label>
+                )
+              })}
+              {dropPoints.some((point) => !point.unlocked) && (
+                <p className="pv-drop__locked">🔒 ยังมีอีก {dropPoints.filter((point) => !point.unlocked).length} ทางที่ท่านยังไม่รู้ ต้องสำรวจหรือมีผู้บอกทาง</p>
+              )}
+            </fieldset>
+          )}
           {error && <p className="form-error" role="alert">{error}</p>}
 
           <div className="form-actions">

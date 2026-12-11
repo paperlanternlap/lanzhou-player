@@ -17,12 +17,18 @@ export default function CharacterConditions({ characterId }) {
     return () => { active = false; clearTimeout(timer) }
   }, [characterId])
 
-  const status = error || (record ? record.conditions.join(' · ') || 'ปกติ' : 'กำลังโหลด…')
+  const tone = (text) => /ครรภ์|ท้อง/.test(text) ? 'pink'
+    : /ป่วย|เจ็บ|พิษ|ไข้|แท้ง|สลบ/.test(text) ? 'red'
+    : /กักบริเวณ|ลงโทษ|ระงับ|คุมขัง|ถูกจับ/.test(text) ? 'grey'
+    : 'jade'
 
+  if (error) return <div className="player-conditions" role="alert"><span className="pc-chip red">{error}</span></div>
+  if (!record) return <div className="player-conditions"><span className="pc-chip loading">กำลังโหลด…</span></div>
+  const list = record.conditions || []
+  if (!list.length) return null
   return (
-    <div className="player-conditions" role={error ? 'alert' : undefined}>
-      <span>สถานะ :</span>
-      <span className="player-condition-value" title={status}>{status}</span>
+    <div className="player-conditions" aria-label="สถานะ">
+      {list.map((text) => <span key={text} className={`pc-chip ${tone(text)}`}>{text}</span>)}
     </div>
   )
 }

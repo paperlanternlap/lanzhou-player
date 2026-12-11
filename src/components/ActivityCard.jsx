@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import Motif from './Motif'
 
 // ข้อความจากประวัติในฐานข้อมูลยังใช้คำเก่า แปลงตอนแสดงผล
 function toPalaceWords(text) {
@@ -40,7 +41,7 @@ export default function ActivityCard({ activities = [] }) {
             </div>
           )
         }) : (
-          <div className="pv-empty"><b>ยังไม่มีบันทึก</b><span>ความเคลื่อนไหวในตำหนักจะบันทึกไว้ที่นี่</span></div>
+          <div className="pv-empty"><Motif name="bamboo" size={44} /><b>ยังไม่มีบันทึก</b><span>ความเคลื่อนไหวในตำหนักจะบันทึกไว้ที่นี่</span></div>
         )}
       </div>
     </section>

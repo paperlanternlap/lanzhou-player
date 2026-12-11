@@ -617,3 +617,337 @@ button.palace-promo.is-ready:hover { background: linear-gradient(180deg, #eaf6f0
 /* ก่อไฟ */
 .pv-arson__rules { margin: 4px 0 0; padding: 12px 14px 12px 30px; border-radius: 12px; background: #f6f7f4; display: grid; gap: 6px; font-size: 13.5px; color: #4d5652; }
 .pv-arson__rules b { color: #2a3330; }
+
+/* เลือกทางส่งของลับ */
+.pv-drop { display: grid; gap: 8px; margin: 4px 0 0; padding: 0; border: 0; }
+.pv-drop legend { font-weight: 600; font-size: 14px; margin-bottom: 2px; }
+.pv-drop__hint { margin: 0; font-size: 12.5px; color: #6b736f; }
+.pv-drop label { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border: 1px solid #e2e6e1; border-radius: 10px; background: #fff; cursor: pointer; }
+.pv-drop label.is-on { border-color: #3f9b7f; box-shadow: 0 0 0 1px #3f9b7f inset; }
+.pv-drop label.is-off { opacity: .55; cursor: not-allowed; }
+.pv-drop span { display: grid; gap: 2px; }
+.pv-drop small { color: #6b736f; font-size: 12.5px; }
+.pv-drop, .pv-drop legend, .pv-drop__hint, .pv-drop label, .pv-drop__locked { text-align: left; }
+.pv-drop label { align-items: center; }
+.pv-drop label input { align-self: flex-start; margin-top: 4px; }
+.pv-drop__text { flex: 1; min-width: 0; }
+.pv-drop__pct { flex: none; font-style: normal; font-size: 12px; font-weight: 600; color: #2a7a62; background: #eaf5f0; padding: 3px 9px; border-radius: 999px; white-space: nowrap; }
+.pv-drop label.is-off .pv-drop__pct { color: #8a918d; background: #f0f1ee; }
+.pv-drop__locked { margin: 0; font-size: 12.5px; color: #8a918d; }
+@media (max-width: 420px) { .pv-drop label { flex-wrap: wrap; } .pv-drop__pct { margin-left: 26px; } }
+
+/* ══ หน้าตำหนัก: ภาพเคลื่อนไหว ══ */
+/* บรรยากาศหัวตำหนัก */
+.palace-hero { position: relative; overflow: hidden; }
+.palace-hero__inner { position: relative; z-index: 1; }
+.palace-hero__petals { position: absolute; inset: 0; pointer-events: none; z-index: 0; }
+.palace-hero__petals i { position: absolute; top: -20px; width: 10px; height: 8px; border-radius: 80% 0 80% 0; background: radial-gradient(circle at 30% 30%, #fbe1e4, #f2aab3); opacity: 0; animation: pv-fall 14s linear infinite; }
+.palace-hero__petals i:nth-child(1) { left: 8%; animation-delay: 0s; }
+.palace-hero__petals i:nth-child(2) { left: 22%; animation-delay: 4s; animation-duration: 17s; transform: scale(.8); }
+.palace-hero__petals i:nth-child(3) { left: 37%; animation-delay: 8s; }
+.palace-hero__petals i:nth-child(4) { left: 51%; animation-delay: 2s; animation-duration: 19s; }
+.palace-hero__petals i:nth-child(5) { left: 64%; animation-delay: 10s; animation-duration: 15s; }
+.palace-hero__petals i:nth-child(6) { left: 76%; animation-delay: 6s; animation-duration: 18s; }
+.palace-hero__petals i:nth-child(7) { left: 88%; animation-delay: 12s; }
+.palace-hero__petals i:nth-child(8) { left: 95%; animation-delay: 3s; animation-duration: 20s; }
+.palace-hero__petals i:nth-child(9) { left: 45%; animation-delay: 15s; animation-duration: 16s; }
+@keyframes pv-fall {
+  0% { opacity: 0; transform: translate(0, 0) rotate(0); }
+  8% { opacity: .75; }
+  50% { transform: translate(40px, 160px) rotate(200deg); }
+  85% { opacity: .55; }
+  100% { opacity: 0; transform: translate(-10px, 320px) rotate(420deg); }
+}
+.palace-hero__brand { position: relative; overflow: hidden; background: linear-gradient(180deg, var(--pv-jade-deep) 40%, #e0b04a 50%, var(--pv-jade-deep) 60%); background-size: 100% 300%; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; animation: pv-brand 7s ease-in-out infinite; }
+@keyframes pv-brand { 0%, 70% { background-position: 0 100%; } 100% { background-position: 0 -100%; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .palace-hero__brand { animation: none !important; }
+  .palace-hero__petals { display: none; }
+}
+
+/* ภาพกิ่งดอกไม้ของตีมเก่าเริ่มที่ 62px ใต้แถบบนเดิม ทำให้เห็นแถบสีด้านบน */
+.pv-app.player-app::before { display: none; }
+html:has(.pv-app), body:has(.pv-app) { background: #f6f6f3; }
+
+/* มือถือ: เว้นระยะจากขอบบนจอ */
+@media (max-width: 760px) {
+  .palace-hero__inner { padding-top: calc(22px + env(safe-area-inset-top)); }
+}
+
+/* ปุ่มรับพระราชโองการ */
+.palace-promo__cta { display: flex; align-items: center; gap: 10px; margin-top: 8px; padding: 9px 14px; border-radius: 12px; background: linear-gradient(180deg, #d9a640, #b9832a); color: #fff; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35), 0 3px 8px -3px rgba(150, 100, 20, .6); transition: transform .12s, box-shadow .15s, filter .15s; }
+.palace-promo__cta svg { flex: none; width: 22px; height: 22px; fill: none; stroke: #fff; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.palace-promo__cta > span { flex: 1; display: grid; line-height: 1.3; text-align: left; }
+.palace-promo__cta b { font-size: 14.5px; font-weight: 700; color: #fff; }
+.palace-promo__cta small { font-size: 11.5px; color: rgba(255, 255, 255, .85); }
+.palace-promo__cta i { font-style: normal; font-size: 20px; line-height: 1; opacity: .9; }
+button.palace-promo.is-ready:hover .palace-promo__cta { filter: brightness(1.06); }
+button.palace-promo.is-ready:active .palace-promo__cta { transform: translateY(1px); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .25), 0 1px 3px -1px rgba(150, 100, 20, .6); }
+button.palace-promo.is-ready:focus-visible { outline: 2px solid #b9832a; outline-offset: 2px; }
+.palace-promo__cta { background: var(--pv-jade); box-shadow: 0 2px 6px -2px rgba(42, 122, 98, .5); }
+.palace-promo__cta svg { stroke: #f6dd9c; }
+button.palace-promo.is-ready:hover .palace-promo__cta { filter: none; background: var(--pv-jade-deep); }
+button.palace-promo.is-ready:active .palace-promo__cta { box-shadow: none; }
+button.palace-promo.is-ready:focus-visible { outline-color: var(--pv-jade); }
+.palace-promo__done { color: var(--pv-jade-deep); font-weight: 700; }
+/* จอคอม: ปุ่มราชโองการกระชับ อยู่บรรทัดเดียวกับหลอด */
+@media (min-width: 761px) {
+  .palace-stats { align-items: center; }
+  .palace-stat { align-self: stretch; }
+  button.palace-promo.is-ready { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 14px; row-gap: 6px; }
+  button.palace-promo.is-ready .palace-promo__top { grid-column: 1 / -1; }
+  button.palace-promo.is-ready .palace-promo__bar { margin: 0; }
+  .palace-promo__cta { margin: 0; padding: 7px 12px 7px 16px; gap: 10px; border-radius: 999px; }
+  .palace-promo__cta > span { display: flex; align-items: baseline; gap: 8px; white-space: nowrap; }
+  .palace-promo__cta b { font-size: 13.5px; }
+  .palace-promo__cta small { font-size: 11.5px; }
+  .palace-promo__cta i { font-size: 16px; }
+}
+
+/* หลอดเลื่อนขั้น: ดอกไม้ชมพูหวาน */
+.palace-promo__bar { height: 10px; overflow: visible; background: #fdeef1; box-shadow: inset 0 0 0 1px #f7d6de; }
+.palace-promo__bar i { position: relative; background: linear-gradient(90deg, #f9c9d4, #f2a0b4 70%, #ec8aa3); box-shadow: 0 1px 4px -1px rgba(236, 138, 163, .6); }
+.palace-promo__bar i::after { content: ""; position: absolute; right: -9px; top: 50%; width: 20px; height: 20px; transform: translateY(-50%); background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='%23f7a8bb' stroke='%23fff' stroke-width='1'%3E%3Ccircle cx='12' cy='6' r='4.6'/%3E%3Ccircle cx='17.7' cy='10.2' r='4.6'/%3E%3Ccircle cx='15.5' cy='17' r='4.6'/%3E%3Ccircle cx='8.5' cy='17' r='4.6'/%3E%3Ccircle cx='6.3' cy='10.2' r='4.6'/%3E%3C/g%3E%3Ccircle cx='12' cy='12' r='2.6' fill='%23f6d27a'/%3E%3C/svg%3E") center / contain no-repeat; filter: drop-shadow(0 1px 2px rgba(200, 90, 120, .35)); }
+.palace-promo__done { color: inherit; font-weight: inherit; }
+@media (min-width: 761px) {
+  button.palace-promo.is-ready { grid-template-columns: 1fr; row-gap: 8px; }
+  button.palace-promo.is-ready .palace-promo__bar { grid-column: 1 / -1; margin: 2px 9px 0 0; }
+  .palace-promo__cta { justify-self: end; }
+  .palace-stat span { white-space: nowrap; }
+}
+
+/* เขียว–ชมพู โทนหม่นเดียวกัน */
+.palace-promo:not(.is-max):not(.is-locked) { background: #fbfaf7; border-color: #ece6e2; }
+button.palace-promo.is-ready:hover { background: #f8f5f1; }
+.palace-promo__top b { color: #4e8b78; }
+.palace-promo__bar { background: #f4eaea; box-shadow: inset 0 0 0 1px #ecdcdd; }
+.palace-promo__bar i { background: linear-gradient(90deg, #ecc7cc, #d9a0ab); box-shadow: none; }
+.palace-promo__bar i::after { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='%23dba4ae' stroke='%23fff' stroke-width='1'%3E%3Ccircle cx='12' cy='6' r='4.6'/%3E%3Ccircle cx='17.7' cy='10.2' r='4.6'/%3E%3Ccircle cx='15.5' cy='17' r='4.6'/%3E%3Ccircle cx='8.5' cy='17' r='4.6'/%3E%3Ccircle cx='6.3' cy='10.2' r='4.6'/%3E%3C/g%3E%3Ccircle cx='12' cy='12' r='2.6' fill='%23e9cf98'/%3E%3C/svg%3E"); filter: drop-shadow(0 1px 1.5px rgba(150, 90, 100, .25)); }
+.palace-promo__cta { background: #5e9c88; box-shadow: 0 2px 6px -3px rgba(70, 110, 95, .5); }
+button.palace-promo.is-ready:hover .palace-promo__cta { background: #518c79; }
+.palace-promo__cta small { color: rgba(255, 255, 255, .82); }
+
+/* อักษร 红墙秘史: พู่กันหมึก Zhi Mang Xing ไม่มีแสงวาบ */
+.palace-hero__brand { font-family: "Zhi Mang Xing", "Ma Shan Zheng", serif; font-weight: 400; font-size: 30px; animation: none; background: none; -webkit-text-fill-color: currentColor; color: var(--pv-jade-deep); letter-spacing: -2px; line-height: 1; }
+
+/* ไอคอนเคลื่อนไหวแนวจีน */
+.pv-toast__motif { width: 30px; height: 30px; }
+.pv-empty .mt { justify-self: center; margin-bottom: 6px; }
+.loading-page .mt { margin-bottom: 8px; }
+.decree-flower { display: block; margin: 0 auto 6px; }
+/* ผู้ติดตาม: คอลัมน์ชื่อกว้างเท่ากันทุกแถว ป้ายนิสัยจึงเริ่มตรงกัน */
+@media (min-width: 761px) {
+  .fl-row summary { grid-template-columns: 40px 200px minmax(0, 1fr) auto; }
+}
+
+/* จอคอม: 3 คอลัมน์ คลัง | ผู้ติดตาม | คำร้องและบันทึก */
+@media (min-width: 1000px) {
+  .pv-layout { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+  .pv-layout > .pv-col:first-child { display: contents; }
+  .fl-row summary { grid-template-columns: 40px minmax(0, 1fr) auto; row-gap: 6px; }
+  .fl-traits { grid-column: 2 / -1; grid-row: 2; }
+  .fl-end { grid-column: 3; grid-row: 1; }
+  .fl-away { display: inline-block; max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: middle; }
+}
+/* จอคอม: กล่องคลังกับผู้ติดตามสูงเท่ากัน ตัวแบ่งหน้าอยู่ล่างสุด */
+@media (min-width: 1000px) {
+  .pv-layout { align-items: stretch; }
+  .pv-layout > .pv-col:first-child > .pv-slot { display: flex; flex-direction: column; }
+  .pv-layout > .pv-col:first-child > .pv-slot > .pv-section { flex: 1; display: flex; flex-direction: column; }
+  .pv-layout > .pv-col:first-child > .pv-slot .pv-panel { flex: 1; display: flex; flex-direction: column; }
+  .pv-layout > .pv-col:first-child > .pv-slot .pv-pages,
+  .pv-layout > .pv-col:first-child > .pv-slot .fl-foot { margin-top: auto; }
+  .pv-layout > aside.pv-col { align-content: start; }
+}
+@media (min-width: 1000px) {
+  .pv-page-body.fl-page { min-height: 0; }
+}
+/* จอคอม: ล็อกความสูงกล่อง ขยายแล้วเลื่อนดูในกล่อง */
+@media (min-width: 1000px) {
+  .pv-layout > .pv-col:first-child > .pv-slot .pv-panel { flex: none; height: min(588px, calc(100vh - 330px)); min-height: 380px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #d6dbd8 transparent; }
+  .pv-layout > .pv-col:first-child > .pv-slot .pv-pages,
+  .pv-layout > .pv-col:first-child > .pv-slot .fl-foot { position: sticky; bottom: 0; z-index: 2; background: #fff; box-shadow: 0 -1px 0 var(--pv-line); }
+}
+
+/* ══ ผู้ติดตามโฉมใหม่ ══ */
+.pv-app .fl-row summary { display: grid; grid-template-columns: 42px minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 11px 16px; }
+.pv-app .fl-face { position: relative; width: 42px; height: 42px; overflow: visible; }
+.pv-app .fl-face img { border-radius: 50%; }
+.fl-glyph { font-family: "Ma Shan Zheng", serif; font-size: 20px; font-weight: 400; color: var(--pv-jade-deep); }
+.fl-away-dot { position: absolute; right: -1px; bottom: -1px; width: 12px; height: 12px; border-radius: 50%; background: var(--pv-gold); box-shadow: 0 0 0 2px #fff; }
+.fl-info { min-width: 0; display: grid; gap: 1px; }
+.pv-app .fl-name { display: block; font-size: 15px; font-weight: 600; color: var(--pv-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fl-meta { font-size: 12px; color: var(--pv-sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pv-app .fl-away { padding: 0; background: none; border-radius: 0; font-size: inherit; font-weight: 600; color: var(--pv-gold); }
+.fl-traitline { font-size: 11.5px; color: var(--pv-faint); line-height: 1.5; }
+.fl-traitline .talent { color: var(--pv-jade-deep); }
+.fl-traitline .flaw { color: #c0473b; }
+.fl-chev { font-style: normal; color: var(--pv-faint); font-size: 18px; transition: transform .15s; }
+.fl-row[open] .fl-chev { transform: rotate(90deg); color: var(--pv-jade-deep); }
+.pv-app .fl-row.is-away .fl-glyph, .pv-app .fl-row.is-away .fl-face img, .pv-app .fl-row.is-away .fl-info { opacity: .62; }
+.pv-app .fl-row.is-away .fl-away-dot { opacity: 1; }
+.pv-app .is-away .fl-face { opacity: 1; }
+.pv-app .fl-profile { padding: 0 16px 14px 70px; }
+.fl-where { color: #8a6420; }
+@media (max-width: 760px) { .pv-app .fl-profile { padding-left: 16px; } }
+@media (min-width: 1000px) {
+  .pv-layout > .pv-col:first-child > .pv-slot .pv-panel { height: clamp(340px, calc(100vh - 470px), 588px); min-height: 0; }
+  .pv-layout { padding-bottom: 28px; }
+}
+.fl-glyph { display: grid; place-items: center; color: var(--pv-jade-deep); }
+.sp-g.person { background: #e8f4ef; color: #2a7a62; }
+
+/* ══ หน้าตำหนักจอคอม: ระยะหายใจ ══ */
+.pv-head .pv-more { margin-left: auto; }
+.fl-profile .fl-traitline { font-size: 12.5px; margin-bottom: 2px; }
+.pv-app .fl-row summary { padding: 13px 18px; }
+.pv-app .fl-meta .fl-away { margin-left: 2px; }
+@media (min-width: 1000px) {
+  .pv-layout > .pv-col:first-child > .pv-slot .pv-panel { height: clamp(380px, calc(100vh - 430px), 640px); }
+  .pv-layout > .pv-col:first-child > .pv-slot .pv-pages { padding: 10px 0; }
+  .pv-page-body.inv-page, .pv-page-body.fl-page { min-height: 0; }
+  /* แถวบน 3 ช่องเท่าแถวล่าง: ตัวเลข+เลื่อนขั้น กิน 2 ช่อง เมนูลัด 1 ช่อง */
+  .palace-summary { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+  .palace-stats { grid-column: span 2; }
+  .palace-quick { justify-content: space-between; padding: 8px 10px; }
+  .palace-quick button { width: auto; flex: 1; min-width: 0; }
+}
+/* กันรายชื่อถูกบีบจนเนื้อหาล้นทะลุตัวแบ่งหน้า */
+@media (min-width: 1000px) {
+  .pv-layout > .pv-col:first-child > .pv-slot .pv-panel > * { flex-shrink: 0; }
+}
+
+/* ผู้ติดตามที่ออกสำรวจ: บอกด้วยคำเดียว ไม่จางทั้งแถว */
+.pv-app .fl-row.is-away .fl-glyph, .pv-app .fl-row.is-away .fl-face img, .pv-app .fl-row.is-away .fl-info { opacity: 1; }
+
+/* ══ จอคอม: ทุกคอลัมน์ขอบล่างเท่ากัน ══ */
+@media (min-width: 1000px) {
+  .pv-app { --pv-box: clamp(400px, calc(100vh - 380px), 700px); }
+  .pv-layout > .pv-col:first-child > .pv-slot .pv-panel { height: var(--pv-box); }
+  /* คอลัมน์ขวาไม่ดันความสูงแถว ให้สูงเท่าคอลัมน์ซ้ายแล้วแบ่งกันในนั้น */
+  .pv-layout > aside.pv-col { contain: size; align-self: stretch; display: flex; flex-direction: column; gap: 22px; min-height: 0; }
+  .pv-layout > aside.pv-col > .pv-section { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; }
+  .pv-layout > aside.pv-col > .pv-section > .pv-panel { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #d6dbd8 transparent; }
+  .pv-layout > aside.pv-col > .pv-section > .pv-panel > * { flex-shrink: 0; }
+  .pv-layout > aside.pv-col .pv-pages { position: sticky; bottom: 0; z-index: 2; margin-top: auto; padding: 10px 0; background: #fff; box-shadow: 0 -1px 0 var(--pv-line); }
+  .pv-page-body.rq-page { min-height: 0; }
+  /* เมนูลัด: ไม่ตกบรรทัด */
+  .palace-quick button { white-space: nowrap; font-size: 11.5px; }
+}
+.pv-pages button:disabled { opacity: .35; cursor: default; }
+.pv-app .fl-row:first-child summary { border-top: 0; }
+
+/* หัวตำหนัก: ตำหนักมีไอคอน สถานะเป็นป้ายสี */
+.palace-hero__home { display: inline-flex; align-items: center; gap: 5px; }
+.palace-hero__home svg { color: var(--pv-jade); flex: none; }
+.palace-hero__who .player-conditions { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 5px; }
+.pc-chip { display: inline-flex; align-items: center; padding: 1px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; line-height: 1.6; background: var(--pv-jade-soft); color: var(--pv-jade-deep); }
+.pc-chip.pink { background: #fbe9ee; color: #b4476a; }
+.pc-chip.red { background: var(--pv-red-soft); color: #c0392b; }
+.pc-chip.grey { background: #eceeea; color: #6b736f; }
+.pc-chip.calm { background: rgba(255, 255, 255, .7); color: var(--pv-sub); font-weight: 500; }
+.pc-chip.loading { background: none; color: var(--pv-faint); font-weight: 400; padding: 0; }
+/* ป้ายสถานะ: โทนหม่นเข้ากับหยก */
+.pc-chip.pink { background: #f6eaec; color: #a8606f; }
+.pc-chip.red { background: #f5e8e5; color: #a5564b; }
+.pc-chip.grey { background: #eef0ed; color: #6b736f; }
+
+/* หัวตำหนัก: ตำหนัก · ●สถานะ บรรทัดเดียว ไม่มีกรอบ */
+.palace-hero__line { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; margin-top: 1px; font-size: 13px; color: var(--pv-sub); }
+.palace-hero__who .palace-hero__line .player-conditions { display: inline-flex; flex-wrap: wrap; gap: 2px 10px; margin: 0; }
+.palace-hero__line .pc-chip { padding: 0; border-radius: 0; background: none; font-size: 13px; font-weight: 500; line-height: 1.5; gap: 6px; color: var(--pv-sub); }
+.palace-hero__line .pc-chip::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--pv-jade); }
+.palace-hero__line .pc-chip.pink::before { background: #d9a0ab; }
+.palace-hero__line .pc-chip.red::before { background: #c27d72; }
+.palace-hero__line .pc-chip.grey::before { background: #a3aaa6; }
+.palace-hero__line .pc-chip.loading::before { display: none; }
+.palace-hero__who h1 { flex-wrap: wrap; row-gap: 2px; }
+.palace-hero__rank { white-space: nowrap; flex: none; }
+/* อักษร 红墙秘史: ไล่สีนิ่ง หยกลงทองหม่น */
+.palace-hero__brand { background: linear-gradient(180deg, #2a7a62 0%, #3f9b7f 45%, #b08a3e 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent; animation: none; }
+/* ปุ่มราชโองการ: ไล่สีหยกไปทองหม่น ชุดเดียวกับอักษร 红墙秘史 */
+.palace-promo__cta { background: linear-gradient(90deg, #3f8f78 0%, #5e9c88 50%, #b08a3e 100%); }
+button.palace-promo.is-ready:hover .palace-promo__cta { background: linear-gradient(90deg, #357e69 0%, #518c79 50%, #9e7a33 100%); }
+.palace-promo__cta { background: linear-gradient(90deg, #5aa48d 0%, #7cb3a0 55%, #c7a76a 100%); }
+button.palace-promo.is-ready:hover .palace-promo__cta { background: linear-gradient(90deg, #4f9a83 0%, #70a894 55%, #bb9b5d 100%); }
+.palace-promo__cta { background: linear-gradient(90deg, #a8d3c4 0%, #c3dfd3 55%, #ead9b0 100%); color: #1f5a49; box-shadow: inset 0 0 0 1px rgba(63, 155, 127, .18); }
+.palace-promo__cta b { color: #1f5a49; }
+.palace-promo__cta small { color: rgba(31, 90, 73, .75); }
+.palace-promo__cta i { color: #1f5a49; }
+button.palace-promo.is-ready:hover .palace-promo__cta { background: linear-gradient(90deg, #9acbb9 0%, #b6d8ca 55%, #e3cf9f 100%); }
+
+/* กรอบรูปตัวละคร: วงแหวนสีในตีม หมุนช้า */
+.palace-hero__portrait { position: relative; isolation: isolate; overflow: visible; border: 0; background: none; box-shadow: none; }
+.palace-hero__portrait::before { content: ""; position: absolute; inset: -4px; z-index: -1; border-radius: 50%; background: conic-gradient(from 0deg, #3f9b7f, #c7a76a, #d9a0ab, #7cb3a0, #3f9b7f); animation: pv-ring 14s linear infinite; }
+.palace-hero__portrait::after { content: ""; position: absolute; inset: -9px; z-index: -2; border-radius: 50%; background: radial-gradient(circle, rgba(124, 179, 160, .35) 55%, transparent 72%); }
+.palace-hero__portrait img, .palace-hero__portrait > span { width: 100%; height: 100%; border-radius: 50%; border: 3px solid #fff; background: var(--pv-jade-soft); box-sizing: border-box; display: grid; place-items: center; }
+.palace-hero__portrait img { object-fit: cover; }
+@keyframes pv-ring { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .palace-hero__portrait::before { animation: none; } }
+.palace-hero__portrait::before { animation-duration: 24s; }
+
+/* กรอบรูปแบบภาพวาดจีน: วงหยกนิ่ง กิ่งเหมย นกเกาะ */
+.palace-hero__portrait::before { animation: none; inset: -3px; background: linear-gradient(160deg, #7cb3a0, #3f9b7f 55%, #c7a76a); }
+.palace-hero__portrait::after { display: none; }
+.palace-perch { position: absolute; left: -16%; top: -30%; width: 132%; height: 132%; overflow: visible; pointer-events: none; z-index: 2; }
+.palace-perch__branch { fill: none; stroke: #6f5a45; stroke-width: 2.4; stroke-linecap: round; }
+.palace-perch__branch.thin { stroke-width: 1.4; }
+.palace-perch__bloom circle { fill: #e7b7c0; stroke: #fff; stroke-width: .8; }
+.palace-perch__bloom-heart circle { fill: #c7a76a; }
+.palace-perch__body, .palace-perch__head circle:first-child { fill: #3f8f78; }
+.palace-perch__wing { fill: #2a6b58; }
+.palace-perch__tail { fill: #2a6b58; transform-origin: 56px -1px; }
+.palace-perch__beak { fill: #c7a76a; }
+.palace-perch__eye { fill: #fff; }
+.palace-perch__feet { stroke: #6f5a45; stroke-width: 1; stroke-linecap: round; }
+.palace-perch__head { transform-origin: 70px -5px; animation: pv-bird-head 6s ease-in-out infinite; }
+.palace-perch__tail { animation: pv-bird-tail 6s ease-in-out infinite; }
+.palace-perch__bird { transform-origin: 65px 8px; animation: pv-bird-hop 12s ease-in-out infinite; }
+@keyframes pv-bird-head { 0%, 70%, 100% { transform: none; } 74% { transform: rotate(14deg); } 80% { transform: rotate(-6deg); } 86% { transform: rotate(10deg); } }
+@keyframes pv-bird-tail { 0%, 40%, 100% { transform: none; } 44% { transform: rotate(-16deg); } 48% { transform: none; } 52% { transform: rotate(-12deg); } }
+@keyframes pv-bird-hop { 0%, 90%, 100% { transform: none; } 93% { transform: translateY(-3px); } 96% { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .palace-perch * { animation: none !important; } }
+
+/* ══ นกบินมาเกาะขอบรูป แล้วบินจากไป (รอบละ 18 วินาที) ══ */
+.palace-hero__portrait::before { display: none; }
+.palace-hero__portrait img, .palace-hero__portrait > span { box-shadow: 0 4px 14px rgba(42, 122, 98, .18); }
+.pp-body { fill: #3f8f78; }
+.pp-tail, .pp-wing-fold, .pp-wing-open path { fill: #2a6b58; }
+.pp-beak { fill: #c7a76a; }
+.pp-eye { fill: #fff; }
+.pp-feet { stroke: #5c4a38; stroke-width: 1; stroke-linecap: round; }
+.pp-fly { animation: pp-fly 18s ease-in-out infinite; }
+.pp-wing-fold { animation: pp-fold 18s linear infinite; }
+.pp-wing-open { transform-origin: 63px -3px; animation: pp-open 18s linear infinite; }
+.pp-wing-open path { transform-origin: 63px -3px; animation: pp-flap .22s ease-in-out infinite alternate; }
+.pp-feet { animation: pp-fold 18s linear infinite; }
+.pp-head { transform-origin: 70px -5px; animation: pp-head 18s ease-in-out infinite; }
+.pp-tail { transform-origin: 56px -1px; animation: pp-tail 18s ease-in-out infinite; }
+@keyframes pp-fly {
+  0% { transform: translate(70px, -55px) rotate(-10deg); opacity: 0; }
+  4% { opacity: 1; }
+  16% { transform: translate(0, -4px) rotate(0); }
+  19%, 72% { transform: none; opacity: 1; }
+  86% { transform: translate(-80px, -60px) rotate(-14deg); opacity: 1; }
+  90%, 100% { transform: translate(-80px, -60px); opacity: 0; }
+}
+@keyframes pp-fold { 0%, 18% { opacity: 0; } 19%, 72% { opacity: 1; } 73%, 100% { opacity: 0; } }
+@keyframes pp-open { 0%, 18% { opacity: 1; } 19%, 72% { opacity: 0; } 73%, 100% { opacity: 1; } }
+@keyframes pp-flap { from { transform: rotate(-30deg); } to { transform: rotate(25deg); } }
+@keyframes pp-head { 0%, 30%, 100% { transform: none; } 33% { transform: rotate(14deg); } 37% { transform: rotate(-6deg); } 41% { transform: rotate(10deg); } 44%, 52% { transform: none; } 55% { transform: rotate(-10deg); } 59% { transform: none; } }
+@keyframes pp-tail { 0%, 24%, 100% { transform: none; } 26% { transform: rotate(-16deg); } 28% { transform: none; } 30% { transform: rotate(-12deg); } 32% { transform: none; } 62% { transform: none; } 64% { transform: rotate(-14deg); } 66% { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .pp-fly, .pp-wing-fold, .pp-wing-open, .pp-wing-open path, .pp-feet, .pp-head, .pp-tail { animation: none !important; } .pp-wing-open { opacity: 0; } }
+/* นก: บินหัวนำจากซ้ายไปขวา สีทองน้ำตาลหม่น */
+.pp-body { fill: #c9a774; }
+.pp-tail, .pp-wing-fold, .pp-wing-open path { fill: #8a6a4a; }
+.pp-beak { fill: #5c4a38; }
+.pp-eye { fill: #3b2e22; }
+@keyframes pp-fly {
+  0% { transform: translate(-75px, -55px) rotate(10deg); opacity: 0; }
+  4% { opacity: 1; }
+  16% { transform: translate(0, -4px) rotate(0); }
+  19%, 72% { transform: none; opacity: 1; }
+  86% { transform: translate(80px, -60px) rotate(-14deg); opacity: 1; }
+  90%, 100% { transform: translate(80px, -60px); opacity: 0; }
+}

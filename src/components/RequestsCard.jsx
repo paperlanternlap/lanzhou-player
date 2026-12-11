@@ -1,4 +1,5 @@
 import Pager from './Pager'
+import Motif from './Motif'
 import { usePaged } from '../utils/usePaged'
 const roleStatus = {
   pending: ['รอทีมงาน', 'wait'],
@@ -98,7 +99,7 @@ export default function RequestsCard({
             </div>
           </article>
         )) : (
-          <div className="pv-empty"><b>ยังไม่มีคำร้อง</b><span>ผลงาน คำขอใช้สิ่งของ และการสั่งจัดหา จะแสดงที่นี่</span></div>
+          <div className="pv-empty"><Motif name="bamboo" size={44} /><b>ยังไม่มีคำร้อง</b><span>ผลงาน คำขอใช้สิ่งของ และการสั่งจัดหา จะแสดงที่นี่</span></div>
         )}
         </div>
         <Pager paged={paged} />

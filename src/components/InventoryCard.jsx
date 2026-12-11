@@ -1,4 +1,5 @@
 import Pager from './Pager'
+import Motif from './Motif'
 import { usePaged } from '../utils/usePaged'
 import { useState } from 'react'
 import { categoryGlyphs, categoryLabels } from '../utils/itemLabels'
@@ -50,7 +51,7 @@ export default function InventoryCard({ inventory = [], onSelectItem, onTransfer
             </div>
           )
         }) : (
-          <div className="pv-empty"><b>คลังของท่านยังว่างเปล่า</b><span>สิ่งของที่ท่านได้รับ ข้าน้อยจะเก็บรักษาไว้ที่นี่</span></div>
+          <div className="pv-empty"><Motif name="bamboo" size={44} /><b>คลังของท่านยังว่างเปล่า</b><span>สิ่งของที่ท่านได้รับ ข้าน้อยจะเก็บรักษาไว้ที่นี่</span></div>
         )}
         {paged.multi && Array.from({ length: PAGE_SIZE - items.length }, (_, index) => (
           <div className="inv-item is-filler" aria-hidden="true" key={`filler-${index}`}>

@@ -1,5 +1,7 @@
 import CharacterConditions from './CharacterConditions'
 
+const PETALS = Array.from({ length: 9 }, (_, index) => index)
+
 function formatNumber(value) {
   return Number(value || 0).toLocaleString('th-TH')
 }
@@ -27,18 +29,33 @@ export default function PalaceHero({ character, onLogout, onExplore, onOpenShop,
 
   return (
     <header className="palace-hero">
+      <div className="palace-hero__petals" aria-hidden="true">{PETALS.map((index) => <i key={index} />)}</div>
       <div className="palace-hero__inner">
         <div className="palace-hero__top">
-          <span className="palace-hero__brand" aria-hidden="true">紅牆秘史</span>
+          <span className="palace-hero__brand" aria-hidden="true">红墙秘史</span>
           <div className="palace-hero__portrait">
             {character.avatar_url
               ? <img src={character.avatar_url} alt={character.character_name} />
               : <span>{character.character_name?.slice(0, 1) || 'ห'}</span>}
+            <svg className="palace-perch" viewBox="0 0 100 100" aria-hidden="true">
+              <g transform="translate(4 19) rotate(22 65 9)">
+                <g className="pp-fly">
+                  <path className="pp-tail" d="M57 -1l-9-5 2 6z" />
+                  <path className="pp-body" d="M56 1c0-6 5-10 11-10 5 0 8 3 8 7 0 5-5 8-11 8-4 0-8-1-8-5Z" />
+                  <path className="pp-wing-fold" d="M60 -2c3-3 8-3 11 0-3 2-8 3-11 0Z" />
+                  <g className="pp-wing-open"><path d="M62 -3c-2-8 2-14 10-16-1 7-4 12-10 16Z" /></g>
+                  <g className="pp-head"><circle className="pp-body" cx="72" cy="-8" r="4.6" /><path className="pp-beak" d="M76 -9l4 1.2-4 1.4z" /><circle className="pp-eye" cx="73.4" cy="-8.8" r=".9" /></g>
+                  <path className="pp-feet" d="M63 6v3M67 6v3" />
+                </g>
+              </g>
+            </svg>
           </div>
           <div className="palace-hero__who">
             <h1>{character.character_name}{character.position && <span className="palace-hero__rank">{character.position}</span>}</h1>
-            <p>ตำหนัก{character.palace || 'ยังไม่ระบุ'}</p>
-            <CharacterConditions key={character.id} characterId={character.id} />
+            <div className="palace-hero__line">
+              <span>ตำหนัก{character.palace || 'ยังไม่ระบุ'}</span>
+              <CharacterConditions key={character.id} characterId={character.id} />
+            </div>
           </div>
           <button type="button" className="palace-hero__logout" onClick={onLogout}>ออกจากตำหนัก</button>
         </div>
@@ -46,8 +63,7 @@ export default function PalaceHero({ character, onLogout, onExplore, onOpenShop,
         <div className="palace-summary">
           <div className="palace-stats">
             <div className="palace-stat">
-              <span>RP</span>
-              <strong>{formatNumber(character.rp)}</strong>
+              <div><span>RP</span><strong>{formatNumber(character.rp)}</strong></div>
             </div>
             <div className="palace-stat">
               <div><span>ความโปรดปราน</span><strong>{formatNumber(favor)}</strong></div>
@@ -62,7 +78,12 @@ export default function PalaceHero({ character, onLogout, onExplore, onOpenShop,
               <button type="button" className={`palace-promo${ready ? ' is-ready' : ''}`} onClick={ready ? onPromote : undefined} aria-disabled={!ready}>
                 <span className="palace-promo__top"><span>เลื่อนขั้นสู่ <b>{next}</b></span><span>{formatNumber(favor)}/{formatNumber(required)}</span></span>
                 <span className="palace-promo__bar"><i style={{ width: `${progress}%` }} /></span>
-                <span className="palace-promo__go">{ready ? `รับพระราชโองการ · ใช้ ${formatNumber(required)} ›` : `ขาดความโปรดปรานอีก ${formatNumber(remaining)}`}</span>
+                {ready ? (
+                  <span className="palace-promo__cta">
+                    <span><b>รับพระราชโองการ</b><small>ใช้ความโปรดปราน {formatNumber(required)}</small></span>
+                    <i aria-hidden="true">›</i>
+                  </span>
+                ) : <span className="palace-promo__go">ขาดความโปรดปรานอีก {formatNumber(remaining)}</span>}
               </button>
             ) : (
               <div className="palace-promo is-max"><small>ตำแหน่งสูงสุดของสายนี้</small><b>{character?.position}</b><span>บรรลุแล้ว · ความโปรดปรานยังใช้แลกสิ่งอื่นได้</span></div>

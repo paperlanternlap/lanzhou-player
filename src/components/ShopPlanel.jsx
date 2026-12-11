@@ -1,4 +1,6 @@
 import { useMemo, useState } from 'react'
+import FollowerIcon from './FollowerIcon'
+import { followerKind } from '../utils/followerKind'
 import { formatNumber } from '../utils/formatters'
 import { categoryGlyphs, categoryLabels } from '../utils/itemLabels'
 import {
@@ -152,7 +154,7 @@ export default function ShopPanel({
               <div className={`sp-row${open ? ' open' : ''}${disabled ? ' off' : ''}`}>
                 <button type="button" className="sp-head" aria-expanded={open}
                   onClick={() => { setOpenId(open ? null : entry.id); setConfirmId(null) }}>
-                  <span className={`sp-g ${isItem ? entry.use_category || 'general' : 'person'}`}>{glyph}</span>
+                  <span className={`sp-g ${isItem ? entry.use_category || 'general' : 'person'}`}>{isItem ? glyph : <FollowerIcon kind={followerKind(entry, followerTypeLabels[entry.follower_type] || '')} size={20} />}</span>
                   <span className="sp-name">
                     <b>{entry.name}</b>
                     <span className="sp-tags">
