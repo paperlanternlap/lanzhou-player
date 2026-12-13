@@ -45,6 +45,7 @@ export default function RequestsCard({
   onAcknowledgeRole,
   onAcknowledgeAcquisition,
   onRollUse,
+  onEditUse,
 }) {
   const entries = [
     ...roleSubmissions.filter((item) => roleStatus[item.status]).map((item) => ({
@@ -65,9 +66,11 @@ export default function RequestsCard({
         : item.use_roll_percent ? ['รอท่านทอย', 'back'] : useStatus[item.status] || [item.status, 'wait'],
       note: item.use_roll != null
         ? `ทอยได้ ${item.use_roll} (ต้องมากกว่า ${100 - item.use_roll_percent})${item.staff_note ? ` · ทีมงาน: ${item.staff_note}` : ''}`
-        : item.staff_note,
+        : item.status === 'submitted' ? null : item.staff_note,
       date: item.updated_at || item.submitted_at,
-      action: item.use_roll_percent && item.use_roll == null
+      action: item.status === 'revision'
+        ? { label: 'แก้ไขแล้วส่งใหม่', tone: 'red', run: () => onEditUse?.(item) }
+        : item.use_roll_percent && item.use_roll == null
         ? { label: `ทอย · โอกาส ${item.use_roll_percent}%`, tone: 'red', run: () => onRollUse?.(item) } : null,
     })),
     ...acquisitions.filter((item) => item.status !== 'completed').map((item) => ({

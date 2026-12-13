@@ -42,6 +42,7 @@ const categoryForms = {
 
 export default function ItemDetailModal({
   item,
+  draft = null,
   characters = [],
   currentCharacterId,
   followers = [],
@@ -50,14 +51,21 @@ export default function ItemDetailModal({
 }) {
   const form = categoryForms[item.use_category] || categoryForms.general
   const targetMode = item.requires_target ? 'other' : form.target
-  const [useOn, setUseOn] = useState(targetMode === 'other' ? 'other' : 'self')
-  const [targetCharacterId, setTargetCharacterId] = useState('')
-  const [actorName, setActorName] = useState('')
-  const [useChannel, setUseChannel] = useState(item.default_channel || '')
-  const [desiredEffect, setDesiredEffect] = useState('')
-  const [details, setDetails] = useState('')
-  const [roleUrl, setRoleUrl] = useState('')
-  const [accessMethod, setAccessMethod] = useState('')
+  // draft = คำขอเดิมที่ทีมงานส่งกลับมาให้แก้
+  const draftTarget = draft?.target_character_id && String(draft.target_character_id) !== String(currentCharacterId)
+    ? String(draft.target_character_id) : ''
+  const [useOn, setUseOn] = useState(() => {
+    if (draft) return draftTarget ? 'other' : 'self'
+    return targetMode === 'other' ? 'other' : 'self'
+  })
+  const [targetCharacterId, setTargetCharacterId] = useState(draftTarget)
+  const [actorName, setActorName] = useState(draft?.actor_name || '')
+  const [useChannel, setUseChannel] = useState(draft?.use_channel || item.default_channel || '')
+  const [desiredEffect, setDesiredEffect] = useState(draft?.desired_effect || '')
+  const [details, setDetails] = useState(draft?.details || '')
+  const [roleUrl, setRoleUrl] = useState(draft?.role_url || '')
+  const [accessMethod, setAccessMethod] = useState(draft?.access_method || '')
+  const actors = followers.filter((person) => person.active !== false)
   const [meta, setMeta] = useState(null)
 
   useEffect(() => {
@@ -93,7 +101,7 @@ export default function ItemDetailModal({
       desiredEffect: desiredEffect.trim(),
       details: details.trim(),
       roleUrl: roleUrl.trim(),
-      accessMethod: needsAccess ? accessMethod.trim() : '',
+      accessMethod: onOther ? accessMethod.trim() : '',
       secrecyLevel: 'normal',
     })
     setSubmitting(false)
@@ -104,7 +112,9 @@ export default function ItemDetailModal({
           ? 'ขออภัย ไม่พบสิ่งของชิ้นนี้ในคลัง โปรดรีเฟรชหน้า'
           : result.error.message?.includes('Target character is required')
             ? 'โปรดเลือกผู้ที่จะใช้ด้วย'
-            : 'ขออภัย ส่งคำขอไม่สำเร็จ โปรดลองใหม่อีกคราเถิด',
+            : result.error.message?.includes('not open for revision')
+              ? 'คำขอนี้ส่งไปแล้วหรือทีมงานปิดแล้ว โปรดรีเฟรชหน้า'
+              : 'ขออภัย ส่งคำขอไม่สำเร็จ โปรดลองใหม่อีกคราเถิด',
       )
     }
   }
@@ -122,8 +132,8 @@ export default function ItemDetailModal({
         <header className="pv-dialog__head">
           <span className="pv-dialog__glyph" aria-hidden="true">{categoryGlyphs[item.use_category] || '物'}</span>
           <div>
-            <h2 id="item-detail-title">ขอใช้ {item.item_name ?? item.name}</h2>
-            <p>มี {item.quantity} ชิ้น{item.requires_roll ? ' · ต้องทอยตอนใช้' : ''}{severity !== null && <span className={`pv-sev is-${severity}`}>{severityLabels[severity]}</span>}</p>
+            <h2 id="item-detail-title">{draft ? 'แก้คำขอใช้' : 'ขอใช้'} {item.item_name ?? item.name}</h2>
+            <p>{draft ? 'พักของไว้ให้แล้ว' : 'มี'} {item.quantity} ชิ้น{item.requires_roll ? ' · ต้องทอยตอนใช้' : ''}{severity !== null && <span className={`pv-sev is-${severity}`}>{severityLabels[severity]}</span>}</p>
           </div>
         </header>
 
@@ -131,6 +141,7 @@ export default function ItemDetailModal({
           <p className="pv-dialog__note">สิ่งของชิ้นนี้ยังไม่อาจใช้ผ่านระบบ โปรดแจ้งทีมงาน</p>
         ) : (
           <form className="pv-form" onSubmit={handleSubmit}>
+            {draft?.staff_note && <p className="role-revision-note">สิ่งที่ต้องแก้ไข: {draft.staff_note}</p>}
             {(targetMode === 'choose' || targetMode === 'other') && (
               <div className="pv-form__field">
                 <span className="pv-form__label">{form.choose || 'ใช้กับ'}</span>
@@ -161,7 +172,10 @@ export default function ItemDetailModal({
                     ผู้ลงมือ
                     <select value={actorName} onChange={(event) => setActorName(event.target.value)}>
                       <option value="">ท่านลงมือเอง</option>
-                      {followers.filter((person) => person.active !== false).map((person) => (
+                      {actorName && !actors.some((person) => person.name === actorName) && (
+                        <option value={actorName}>ให้ {actorName} ลงมือ</option>
+                      )}
+                      {actors.map((person) => (
                         <option key={person.id} value={person.name}>ให้ {person.name} ลงมือ</option>
                       ))}
                     </select>
@@ -221,7 +235,7 @@ export default function ItemDetailModal({
               <input type="url" required value={roleUrl} placeholder="https://" onChange={(event) => setRoleUrl(event.target.value)} />
             </label>
 
-            <details className="pv-form__more">
+            <details className="pv-form__more" open={draft?.details ? true : undefined}>
               <summary>เพิ่มเติม (ไม่บังคับ)</summary>
               <label>
                 สถานที่
@@ -233,13 +247,13 @@ export default function ItemDetailModal({
               </label>
             </details>
 
-            <p className="pv-dialog__note">ข้าน้อยจะพักของไว้ 1 ชิ้นระหว่างรอผล หากไม่อนุมัติจะคืนให้</p>
+            <p className="pv-dialog__note">{draft ? 'ใช้ของชิ้นเดิมที่พักไว้ ไม่หักเพิ่ม' : 'ข้าน้อยจะพักของไว้ 1 ชิ้นระหว่างรอผล หากไม่อนุมัติจะคืนให้'}</p>
             {error && <p className="form-error">{error}</p>}
 
             <div className="pv-form__actions">
               <button className="pv-btn quiet" type="button" onClick={onClose}>ยกเลิก</button>
               <button className="pv-btn main" type="submit" disabled={submitting || !ready}>
-                {submitting ? 'กำลังส่ง…' : 'ส่งคำขอใช้'}
+                {submitting ? 'กำลังส่ง…' : draft ? 'ส่งใหม่' : 'ส่งคำขอใช้'}
               </button>
             </div>
           </form>

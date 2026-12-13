@@ -244,6 +244,25 @@ export function createItemUseRequest(characterId, values) {
   })
 }
 
+export function getItemUseDraft(characterId, requestId) {
+  return supabase.rpc('get_player_item_use_draft', { p_character_id: characterId, p_request_id: requestId })
+}
+
+export function resubmitItemUseRequest(characterId, requestId, values) {
+  return supabase.rpc('resubmit_player_item_use_request', {
+    p_character_id: characterId,
+    p_request_id: requestId,
+    p_request_type: values.requestType,
+    p_target_character_id: values.targetCharacterId,
+    p_actor_name: values.actorName || null,
+    p_use_channel: values.useChannel || null,
+    p_desired_effect: values.desiredEffect,
+    p_details: values.details || null,
+    p_role_url: values.roleUrl,
+    p_access_method: values.accessMethod || null,
+  })
+}
+
 export function submitRole(characterId, values) {
   if (values.submissionId) {
     return supabase.rpc('resubmit_player_rp', {

@@ -30,6 +30,8 @@ import {
   choosePlayerFate,
   answerTargetNotice,
   setItemUseAccess,
+  getItemUseDraft,
+  resubmitItemUseRequest,
   getPlayerActivities,
   getPlayerCharacter,
   getPlayerFollowers,
@@ -93,6 +95,7 @@ function App() {
   const [guardedToday, setGuardedToday] = useState(false)
   const [characterChoices, setCharacterChoices] = useState([])
   const [selectedItem, setSelectedItem] = useState(null)
+  const [useDraft, setUseDraft] = useState(null)
   const [transferItem, setTransferItem] = useState(null)
   const [showArson, setShowArson] = useState(false)
   const [showPlantDoll, setShowPlantDoll] = useState(false)
@@ -450,6 +453,27 @@ function App() {
     return result
   }
 
+  async function handleEditUse(request) {
+    const { data, error } = await getItemUseDraft(characterId, request.id)
+    if (error || !data) {
+      toast('ขออภัย เปิดคำขอนี้ไม่สำเร็จ โปรดลองใหม่อีกคราเถิด')
+      if (!error) await loadAcquisitionRequests()
+      return
+    }
+    if (!characterChoicesLoaded.current) await loadCharacterChoices()
+    setUseDraft(data)
+  }
+
+  async function handleResubmitUse(values) {
+    const result = await resubmitItemUseRequest(characterId, useDraft.id, values)
+    if (!result.error) {
+      setUseDraft(null)
+      toast('ข้าน้อยส่งคำขอที่แก้แล้วให้ทีมงานอีกครั้ง')
+      await loadAcquisitionRequests()
+    }
+    return result
+  }
+
   async function handleSubmitRole(values) {
     if (submittingRole) {
       return { ok: false, message: 'กำลังส่งเรื่อง…' }
@@ -633,6 +657,7 @@ function App() {
                 if (!error) await loadRoleSubmissions()
               }}
               onAcknowledgeAcquisition={handleAcknowledgeAcquisition}
+              onEditUse={handleEditUse}
               onRollUse={async (request) => {
                 const { data, error } = await rollItemUse(characterId, request.id)
                 if (error) { toast('ขออภัย ทอยไม่สำเร็จ โปรดลองใหม่อีกคราเถิด'); return }
@@ -708,6 +733,18 @@ function App() {
             setTransferItem(selectedItem)
             setSelectedItem(null)
           }}
+        />
+      )}
+
+      {useDraft && (
+        <ItemDetailModal
+          item={useDraft.item}
+          draft={useDraft}
+          characters={characterChoices}
+          currentCharacterId={characterId}
+          followers={followers}
+          onClose={() => setUseDraft(null)}
+          onSubmit={handleResubmitUse}
         />
       )}
 
