@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
+import { Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { Navigate, Route, Routes, useNavigate } from 'react-router-dom'
 import ExplorationResultsCard from './components/ExplorationResultsCard'
 import FollowerCard from './components/FollowerCard'
@@ -48,21 +48,23 @@ import {
 import './pages/exploration.css'
 import './styles/palace-v4.css'
 
-const FavorExchangeModal = lazy(() => import('./components/FavorExchangeModal'))
-const Exploration = lazy(() => import('./pages/Exploration'))
-const LogDialog = lazy(() => import('./components/LogDialog'))
-const ItemDetailModal = lazy(() => import('./components/ItemDetailModal'))
-const PlantDollModal = lazy(() => import('./components/PlantDollModal'))
-const ArsonModal = lazy(() => import('./components/ArsonModal'))
-const ItemTransferModal = lazy(() => import('./components/ItemTransferModal'))
-const DiscardItemModal = lazy(() => import('./components/DiscardItemModal'))
-const NpcPurchaseRollModal = lazy(() => import('./components/NpcPurchaseRollModal'))
-const SealDecree = lazy(() => import('./components/SealDecree'))
+import { lazyLoad } from './utils/lazyLoad'
+const FavorExchangeModal = lazyLoad(() => import('./components/FavorExchangeModal'))
+const Exploration = lazyLoad(() => import('./pages/Exploration'))
+const LogDialog = lazyLoad(() => import('./components/LogDialog'))
+const ItemDetailModal = lazyLoad(() => import('./components/ItemDetailModal'))
+const PlantDollModal = lazyLoad(() => import('./components/PlantDollModal'))
+const ArsonModal = lazyLoad(() => import('./components/ArsonModal'))
+const ItemTransferModal = lazyLoad(() => import('./components/ItemTransferModal'))
+const DiscardItemModal = lazyLoad(() => import('./components/DiscardItemModal'))
+const NpcPurchaseRollModal = lazyLoad(() => import('./components/NpcPurchaseRollModal'))
+const SealDecree = lazyLoad(() => import('./components/SealDecree'))
 import Toaster from './components/Toaster'
+import ErrorBoundary from './components/ErrorBoundary'
 import Motif from './components/Motif'
 import { toast } from './utils/toast'
-const ShopDialog = lazy(() => import('./components/ShopDialog'))
-const ContactDialog = lazy(() => import('./components/ContactDialog'))
+const ShopDialog = lazyLoad(() => import('./components/ShopDialog'))
+const ContactDialog = lazyLoad(() => import('./components/ContactDialog'))
 
 function App() {
   const { characterId, logout } = useAuth()
@@ -643,7 +645,7 @@ function App() {
         }
       />
 
-      <Suspense fallback={null}>
+      <ErrorBoundary><Suspense fallback={null}>
       {promotionDecree && (
         <SealDecree
           glyph="陞"
@@ -775,7 +777,7 @@ function App() {
           }} />
       )}
 
-      </Suspense>
+      </Suspense></ErrorBoundary>
     </div>
   )
 
