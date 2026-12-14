@@ -1,13 +1,20 @@
-import { useSyncExternalStore } from 'react'
+import { useCallback, useSyncExternalStore } from 'react'
 
-const QUERY = '(min-width: 1000px)'
-const subscribe = (callback) => {
-  const list = window.matchMedia(QUERY)
-  list.addEventListener('change', callback)
-  return () => list.removeEventListener('change', callback)
+function useMedia(query) {
+  const subscribe = useCallback((callback) => {
+    const list = window.matchMedia(query)
+    list.addEventListener('change', callback)
+    return () => list.removeEventListener('change', callback)
+  }, [query])
+  return useSyncExternalStore(subscribe, () => window.matchMedia(query).matches, () => false)
 }
 
 // จอคอมที่จัดหน้าตำหนักเป็น 3 คอลัมน์
 export function useWide() {
-  return useSyncExternalStore(subscribe, () => window.matchMedia(QUERY).matches, () => false)
+  return useMedia('(min-width: 1000px)')
+}
+
+// จอคอมที่สูงพอให้กล่องผลสำรวจแสดงได้หน้าละสองเรื่อง
+export function useTall() {
+  return useMedia('(min-height: 901px)')
 }

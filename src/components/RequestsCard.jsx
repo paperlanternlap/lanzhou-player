@@ -1,6 +1,7 @@
 import Pager from './Pager'
 import Motif from './Motif'
-import { usePaged } from '../utils/usePaged'
+import { useFitPages } from '../utils/useFitPages'
+import { useWide } from '../utils/useWide'
 const roleStatus = {
   pending: ['รอทีมงาน', 'wait'],
   revision: ['ส่งกลับแก้ไข', 'back'],
@@ -35,6 +36,19 @@ const useRollStatus = {
 function formatDate(value) {
   if (!value) return ''
   return new Intl.DateTimeFormat('th-TH', { day: 'numeric', month: 'short' }).format(new Date(value))
+}
+
+function RequestRow({ entry }) {
+  return (
+    <article className={`rq${entry.note ? ' has-reply' : ''}`}>
+      <div className="rq-t"><b>{entry.title}</b><span className={`rq-pill ${entry.status[1]}`}>{entry.status[0]}</span></div>
+      {entry.note && <p className="rq-r">ทีมงาน: {entry.note}</p>}
+      <div className="rq-f">
+        <time>{formatDate(entry.date)}</time>
+        {entry.action && <button type="button" className={`rq-btn${entry.action.tone === 'red' ? ' red' : ''}`} onClick={entry.action.run}>{entry.action.label}</button>}
+      </div>
+    </article>
+  )
 }
 
 export default function RequestsCard({
@@ -83,29 +97,26 @@ export default function RequestsCard({
         ? { label: 'รับทราบ', run: () => onAcknowledgeAcquisition?.(item.id) } : null,
     })),
   ].sort((a, b) => new Date(b.date || 0) - new Date(a.date || 0))
-  const paged = usePaged(entries, 4)
+  const wide = useWide()
+  const [paged, measureRef] = useFitPages(entries, wide, 4)
 
   const replies = entries.filter((entry) => entry.note).length
 
   return (
     <section className="pv-section">
-      <div className="pv-head"><span className="pv-mark" aria-hidden="true">書</span><h2>คำร้องของท่าน</h2>{replies > 0 && <small>ตอบกลับ {replies} เรื่อง</small>}</div>
+      <div className="pv-head"><span className="pv-mark" aria-hidden="true">書</span><h2>คำร้องของท่าน</h2>{replies > 0 && <small>ตอบกลับ {replies} เรื่อง</small>}{wide && paged.multi && <Pager paged={paged} />}</div>
       <div className="pv-panel">
+        {wide && entries.length > 0 && (
+          <div className="rq-measure" aria-hidden="true" inert>
+            <div ref={measureRef}>{entries.map((entry) => <RequestRow entry={entry} key={entry.key} />)}</div>
+          </div>
+        )}
         <div className={paged.multi ? 'pv-page-body rq-page' : undefined}>
-        {entries.length ? paged.items.map((entry) => (
-          <article className={`rq${entry.note ? ' has-reply' : ''}`} key={entry.key}>
-            <div className="rq-t"><b>{entry.title}</b><span className={`rq-pill ${entry.status[1]}`}>{entry.status[0]}</span></div>
-            {entry.note && <p className="rq-r">ทีมงาน: {entry.note}</p>}
-            <div className="rq-f">
-              <time>{formatDate(entry.date)}</time>
-              {entry.action && <button type="button" className={`rq-btn${entry.action.tone === 'red' ? ' red' : ''}`} onClick={entry.action.run}>{entry.action.label}</button>}
-            </div>
-          </article>
-        )) : (
+        {entries.length ? paged.items.map((entry) => <RequestRow entry={entry} key={entry.key} />) : (
           <div className="pv-empty"><Motif name="bamboo" size={44} /><b>ยังไม่มีคำร้อง</b><span>ผลงาน คำขอใช้สิ่งของ และการสั่งจัดหา จะแสดงที่นี่</span></div>
         )}
         </div>
-        <Pager paged={paged} />
+        {!wide && paged.multi && <Pager paged={paged} />}
       </div>
     </section>
   )

@@ -951,3 +951,22 @@ button.palace-promo.is-ready:hover .palace-promo__cta { background: linear-gradi
   86% { transform: translate(80px, -60px) rotate(-14deg); opacity: 1; }
   90%, 100% { transform: translate(80px, -60px); opacity: 0; }
 }
+
+/* สำเนาคำร้องที่ซ่อนไว้ ใช้วัดว่าหนึ่งหน้าใส่ได้กี่เรื่อง */
+.rq-measure { height: 0; overflow: hidden; visibility: hidden; }
+
+/* คอลัมน์ขวาจอคอม: กล่องบนสูงเท่าเนื้อหา กล่องคำร้อง (ท้ายสุด) ได้ที่ที่เหลือทั้งหมด */
+@media (min-width: 1000px) {
+  .pv-layout > aside.pv-col > .pv-section:not(:last-child) { flex: 0 1 auto; }
+  .pv-layout > aside.pv-col > .pv-section:not(:last-child) > .pv-panel { flex: 0 1 auto; }
+  .pv-layout > aside.pv-col > .pv-section:last-child { min-height: 45%; }
+  .rq { padding-block: 10px; }
+  /* ปุ่มเปลี่ยนหน้าอยู่บรรทัดหัวข้อ ไม่กินที่รายการ */
+  .pv-layout > aside.pv-col .pv-head .pv-pages { position: static; margin: -4px 0 -4px auto; padding: 0; gap: 6px; border: 0; background: none; box-shadow: none; white-space: nowrap; }
+  .pv-head .pv-pages button { width: 24px; height: 24px; }
+  .pv-head .pv-pages + .pv-more { margin-left: 4px; }
+  .pv-layout > aside.pv-col .ex-text { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+}
+.ex-stack { display: grid; }
+.ex-page { grid-area: 1 / 1; min-width: 0; }
+.ex-page.is-off { visibility: hidden; }

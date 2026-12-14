@@ -1,4 +1,7 @@
 import { useEffect, useState } from 'react'
+import Pager from './Pager'
+import { usePaged } from '../utils/usePaged'
+import { useTall, useWide } from '../utils/useWide'
 import { markResultSeen, onSeenChange, readSeenResults } from '../utils/explorationSeen'
 
 function formatDate(value) {
@@ -6,10 +9,17 @@ function formatDate(value) {
   return new Intl.DateTimeFormat('th-TH', { day: 'numeric', month: 'short' }).format(new Date(value))
 }
 
+const LATEST = 10
+
 export default function ExplorationResultsCard({ missions = [], followers = [], onOpenAll }) {
   const [seen, setSeen] = useState(readSeenResults)
   useEffect(() => onSeenChange(() => setSeen(readSeenResults())), [])
-  const results = missions.filter((mission) => mission.status === 'completed').slice(0, 3)
+  const results = missions.filter((mission) => mission.status === 'completed').slice(0, LATEST)
+  const wide = useWide()
+  const tall = useTall()
+  const size = wide ? (tall ? 2 : 1) : 3
+  const paged = usePaged(results, size)
+  const pages = Array.from({ length: paged.total }, (_, index) => results.slice(index * size, (index + 1) * size))
   if (!results.length) return null
 
   function markRead(id) {
@@ -20,10 +30,15 @@ export default function ExplorationResultsCard({ missions = [], followers = [], 
     <section className="pv-section">
       <div className="pv-head">
         <span className="pv-mark" aria-hidden="true">探</span><h2>ผลการสำรวจ</h2>
+        {wide && paged.multi && <Pager paged={paged} />}
         <button type="button" className="pv-more" onClick={onOpenAll}>ทั้งหมด ›</button>
       </div>
       <div className="pv-panel">
-        {results.map((mission) => {
+        {/* วางทุกหน้าซ้อนที่เดียวกัน กล่องจะสูงเท่าเดิมตอนเปลี่ยนหน้า */}
+        <div className="ex-stack">
+        {pages.map((items, index) => (
+        <div className={`ex-page${index + 1 === paged.page ? '' : ' is-off'}`} inert={index + 1 !== paged.page} key={index}>
+        {items.map((mission) => {
           const who = mission.follower_id == null ? 'ท่าน' : followers.find((person) => person.id === mission.follower_id)?.name || 'ผู้ติดตาม'
           const unread = !seen.has(mission.id)
           return (
@@ -35,6 +50,10 @@ export default function ExplorationResultsCard({ missions = [], followers = [], 
             </article>
           )
         })}
+        </div>
+        ))}
+        </div>
+        {!wide && paged.multi && <Pager paged={paged} />}
       </div>
     </section>
   )
