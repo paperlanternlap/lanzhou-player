@@ -42,6 +42,7 @@ import {
   getPlayerContacts,
   getCurrentWeek,
   promotePlayerCharacter,
+  getResidenceOptions,
   purchaseCatalogItem,
   purchaseFollower,
   submitAcquisitionRequest,
@@ -51,8 +52,11 @@ import './pages/exploration.css'
 import './styles/palace-v4.css'
 
 import { lazyLoad } from './utils/lazyLoad'
+const ResidenceDialog = lazyLoad(() => import('./components/ResidenceDialog'))
 const FavorExchangeModal = lazyLoad(() => import('./components/FavorExchangeModal'))
 const Exploration = lazyLoad(() => import('./pages/Exploration'))
+const Guide = lazyLoad(() => import('./pages/Guide'))
+const GuidePreview = lazyLoad(() => import('./pages/GuidePreview'))
 const LogDialog = lazyLoad(() => import('./components/LogDialog'))
 const ItemDetailModal = lazyLoad(() => import('./components/ItemDetailModal'))
 const PlantDollModal = lazyLoad(() => import('./components/PlantDollModal'))
@@ -73,6 +77,8 @@ function App() {
   const navigate = useNavigate()
   const [showShop, setShowShop] = useState(false)
   const [showFavorExchange, setShowFavorExchange] = useState(false)
+  const [residenceChoices, setResidenceChoices] = useState(null)
+  const promotingRef = useRef(false)
   const [favorAmount, setFavorAmount] = useState(100)
   const [character, setCharacter] = useState(null)
   const [inventory, setInventory] = useState([])
@@ -519,12 +525,44 @@ function App() {
       return
     }
 
-    const { error } = await promotePlayerCharacter(characterId)
+    if (promotingRef.current) return
+    promotingRef.current = true
+    try {
+      const { data: choices, error } = await getResidenceOptions(characterId)
+      // ฐานข้อมูลที่ยังไม่มีรายชื่อเรือน ให้เลื่อนแบบเดิมไปก่อน
+      if (error && error.code !== 'PGRST202') {
+        toast('ขออภัย เปิดรายชื่อตำหนักไม่สำเร็จ โปรดลองใหม่อีกคราเถิด')
+        return
+      }
+      if (choices?.position_full) {
+        toast('ตำแหน่งนี้ไม่มีที่ว่าง')
+        return
+      }
+      if (choices?.status === 'choose' || choices?.status === 'full') {
+        setResidenceChoices(choices)
+        return
+      }
+      await promoteTo(null)
+    } finally { promotingRef.current = false }
+  }
+
+  async function promoteTo(palace) {
+    const { error } = await promotePlayerCharacter(characterId, palace)
+    if (error) console.error('promote failed', error)
+    if (error && /Residence is full|Residence choice required/.test(error.message || '')) {
+      const { data: choices } = await getResidenceOptions(characterId)
+      if (choices) setResidenceChoices(choices)
+      toast(import.meta.env.DEV ? `รายชื่อเรือนว่างเปลี่ยนไปแล้ว (${error.message})` : 'รายชื่อเรือนว่างเปลี่ยนไปแล้ว โปรดเลือกใหม่')
+      return
+    }
+    setResidenceChoices(null)
     if (error) {
       toast(
         error.message?.includes('slots are full')
           ? 'ตำแหน่งนี้ไม่มีที่ว่าง'
-          : 'ขออภัย การเลื่อนขั้นไม่สำเร็จ โปรดลองใหม่อีกคราเถิด',
+          : import.meta.env.DEV
+            ? `เลื่อนขั้นไม่สำเร็จ: ${error.message} ${error.details || ''} ${error.hint || ''}`
+            : 'ขออภัย การเลื่อนขั้นไม่สำเร็จ โปรดลองใหม่อีกคราเถิด',
       )
       return
     }
@@ -532,6 +570,7 @@ function App() {
       from: character.position,
       to: character.next_position,
       favorRequired: character.favor_required,
+      palace,
     })
     await Promise.all([loadCharacter(), loadActivities()])
   }
@@ -686,7 +725,17 @@ function App() {
             <strong>{promotionDecree.to}</strong>
           </div>
           <p>ใช้ {Number(promotionDecree.favorRequired || 0).toLocaleString('th-TH')} โปรดปราน</p>
+          {promotionDecree.palace && <p>ย้ายไป{promotionDecree.palace}แล้ว</p>}
         </SealDecree>
+      )}
+      {residenceChoices && (
+        <ResidenceDialog
+          nextPosition={character.next_position}
+          favorRequired={character.favor_required}
+          choices={residenceChoices}
+          onClose={() => setResidenceChoices(null)}
+          onConfirm={promoteTo}
+        />
       )}
       {showLog && (
         <Suspense fallback={null}>
@@ -831,6 +880,10 @@ function App() {
             onChanged={() => Promise.all([loadFollowers(), loadInventory(), loadActivities()])} />
         </Suspense>
       } />
+      {['/guide', '/guide/:slug'].map((path) => (
+        <Route key={path} path={path} element={<Suspense fallback={<div className="loading-page"><p>กำลังเปิดคู่มือ…</p></div>}><Guide characterId={characterId} /></Suspense>} />
+      ))}
+      <Route path="/guide-preview" element={<Suspense fallback={null}><GuidePreview /></Suspense>} />
       <Route
         path="*"
         element={<Navigate to={characterId ? '/dashboard' : '/login'} replace />}

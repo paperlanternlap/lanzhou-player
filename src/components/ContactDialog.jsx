@@ -64,7 +64,7 @@ export default function ContactDialog({ contacts, unknownCount = 0, shopItems = 
                 )}
               </div>
               {!contacts?.length && <p className="ct-hint">ท่านยังไม่รู้จักผู้ใด ลองออกสำรวจหรือโรลกับผู้คนในวัง</p>}
-              <p className="ct-hint">ทุกการติดต่อมีความเสี่ยง หากทอยพลาดได้ RP คืน แต่อาจทิ้งร่องรอย</p>
+              <p className="ct-hint">ของที่ต้องทอยคือของที่ต้องลอบเอาเข้าวัง อาจมีคนเห็นหรือถูกยามยึด</p>
             </div>
           ) : (
             <div className="ct-pad">
@@ -121,7 +121,7 @@ export default function ContactDialog({ contacts, unknownCount = 0, shopItems = 
                             </button>
                             {locked && <span className="sp-hint">ต้องสนิทระดับ {item.min_relationship}</span>}
                             {!locked && !isOut && !canAfford && <span className="sp-hint">{unit}ไม่พอ</span>}
-                            {!disabled && roll && <span className="sp-hint">พลาดได้ RP คืน</span>}
+                            {!disabled && roll && <span className="sp-hint">ต้องลอบเอาเข้าวัง อาจมีคนเห็น</span>}
                             {!disabled && !roll && balance != null && <span className="sp-hint">เหลือ {formatNumber(balance - cost)} {unit}</span>}
                           </div>
                           )}

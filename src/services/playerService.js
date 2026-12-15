@@ -290,8 +290,15 @@ export function acknowledgeRole(characterId, submissionId) {
   })
 }
 
-export function promotePlayerCharacter(characterId) {
-  return supabase.rpc('promote_character_player', { p_character_id: characterId })
+export function promotePlayerCharacter(characterId, palace) {
+  return supabase.rpc('promote_character_player', {
+    p_character_id: characterId,
+    ...(palace ? { p_palace: palace } : {}),
+  })
+}
+
+export function getResidenceOptions(characterId) {
+  return supabase.rpc('get_residence_options', { p_character_id: characterId })
 }
 
 export function getItemUseRequests(characterId) {
@@ -307,7 +314,7 @@ export function getCurrentWeek() {
 }
 
 export function getItemUseMeta(itemId) {
-  return supabase.from('items').select('severity, target_outcomes, counter_hint, requires_access, food_poison, needle_detects, counter_items, counter_reduce_items, counter_follower_types').eq('id', itemId).maybeSingle()
+  return supabase.from('items').select('reusable, severity, target_outcomes, counter_hint, requires_access, food_poison, needle_detects, counter_items, counter_reduce_items, counter_follower_types').eq('id', itemId).maybeSingle()
 }
 
 export function setItemUseAccess(characterId, requestId, accessMethod) {

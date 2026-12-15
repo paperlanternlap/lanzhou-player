@@ -247,7 +247,7 @@ export default function ItemDetailModal({
               </label>
             </details>
 
-            <p className="pv-dialog__note">{draft ? 'ใช้ของชิ้นเดิมที่พักไว้ ไม่หักเพิ่ม' : 'ข้าน้อยจะพักของไว้ 1 ชิ้นระหว่างรอผล หากไม่อนุมัติจะคืนให้'}</p>
+            <p className="pv-dialog__note">{draft ? 'ใช้ของชิ้นเดิมที่พักไว้ ไม่หักเพิ่ม' : meta?.reusable ? 'ข้าน้อยจะพักของไว้ระหว่างรอผล ของชิ้นนี้ใช้ซ้ำได้ เมื่อทีมงานปิดเรื่องจะคืนเข้าคลัง' : 'ข้าน้อยจะพักของไว้ 1 ชิ้นระหว่างรอผล หากไม่อนุมัติจะคืนให้'}</p>
             {error && <p className="form-error">{error}</p>}
 
             <div className="pv-form__actions">

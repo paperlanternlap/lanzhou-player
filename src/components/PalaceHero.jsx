@@ -1,9 +1,16 @@
+import { Link } from 'react-router-dom'
 import CharacterConditions from './CharacterConditions'
 
 const PETALS = Array.from({ length: 9 }, (_, index) => index)
 
 function formatNumber(value) {
   return Number(value || 0).toLocaleString('th-TH')
+}
+
+// ชื่อจากรายชื่อเรือนมีคำนำหน้าอยู่แล้ว ชื่อเก่าที่พิมพ์เองอาจไม่มี
+function palaceLabel(palace) {
+  if (!palace) return 'ยังไม่มีตำหนัก'
+  return /^(ตำหนัก|เรือน|กรม)/.test(palace) ? palace : `ตำหนัก${palace}`
 }
 
 function QuickIcon({ name }) {
@@ -53,11 +60,14 @@ export default function PalaceHero({ character, onLogout, onExplore, onOpenShop,
           <div className="palace-hero__who">
             <h1>{character.character_name}{character.position && <span className="palace-hero__rank">{character.position}</span>}</h1>
             <div className="palace-hero__line">
-              <span>ตำหนัก{character.palace || 'ยังไม่ระบุ'}</span>
+              <span>{palaceLabel(character.palace)}</span>
               <CharacterConditions key={character.id} characterId={character.id} />
             </div>
           </div>
-          <button type="button" className="palace-hero__logout" onClick={onLogout}>ออกจากตำหนัก</button>
+          <div className="palace-hero__links">
+            <Link className="palace-hero__logout" to="/guide">คู่มือ</Link>
+            <button type="button" className="palace-hero__logout" onClick={onLogout}>ออกจากตำหนัก</button>
+          </div>
         </div>
 
         <div className="palace-summary">

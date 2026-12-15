@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
 import { findCharacterAccount } from '../services/authService'
 
@@ -59,6 +59,7 @@ export default function Login() {
             {loading ? 'กำลังเข้าตำหนัก…' : 'เข้าตำหนัก'}
           </button>
         </form>
+        <Link className="login-guide" to="/guide">อ่านคู่มือก่อนเข้าตำหนัก</Link>
         <small className="login-help">หากท่านเข้าไม่ได้ โปรดแจ้งทีมงานในคอมมู</small>
       </section>
     </main>

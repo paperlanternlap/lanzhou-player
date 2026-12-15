@@ -41,12 +41,12 @@ export default function FavorExchangeModal({
         </div>
         <div className="exchange-result">
           <span>จะได้รับ</span>
-          <strong>+{formatNumber(Math.floor(amount / 10))} โปรดปราน</strong>
+          <strong>{amount % 10 ? 'ใส่จำนวนที่ลงท้ายด้วย 0' : `+${formatNumber(amount / 10)} โปรดปราน`}</strong>
         </div>
         <button
           className="primary-button dialog-submit"
           type="button"
-          disabled={!amount || amount > character.rp}
+          disabled={!amount || amount % 10 !== 0 || amount > character.rp}
           onClick={onConfirm}
         >
           ยืนยันการถวายผลงาน

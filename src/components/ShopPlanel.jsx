@@ -207,7 +207,7 @@ export default function ShopPanel({
                         </button>
                         {!disabled && !canAfford && <span className="sp-hint">RP ไม่พอ</span>}
                         {!disabled && canAfford && rp != null && currency === 'RP' && <span className="sp-hint">เหลือ {formatNumber(rp - cost)} RP</span>}
-                        {!disabled && entry.acquisition_requires_roll && <span className="sp-hint">ทอยพลาดได้ RP คืน</span>}
+                        {!disabled && entry.acquisition_requires_roll && <span className="sp-hint">ต้องลอบเอาเข้าวัง อาจมีคนเห็น</span>}
                       </div>
                     )}
                   </div>
