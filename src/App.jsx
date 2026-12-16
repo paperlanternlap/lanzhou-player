@@ -667,9 +667,16 @@ function App() {
             />
             <TargetNoticeCard
               notices={targetNotices}
-              onRoll={async (requestId) => {
-                const { data, error } = await rollTargetDefense(characterId, requestId)
+              onRoll={async (requestId, useItem) => {
+                const { data, error } = await rollTargetDefense(characterId, requestId, useItem)
+                if (/Defense item not available/i.test(error?.message || '')) {
+                  const { data: latest } = await getTargetNotices(characterId)
+                  if (latest) setTargetNotices(latest)
+                  toast('ของชิ้นนี้ไม่อยู่ในคลังแล้ว โปรดเลือกใหม่')
+                  return null
+                }
                 if (error) { toast('ขออภัย ทอยไม่สำเร็จ โปรดลองใหม่อีกคราเถิด'); return null }
+                if (useItem !== '') loadInventory()
                 return data
               }}
               onFate={async (requestId, choice) => {

@@ -4,20 +4,22 @@ const severityLabels = ['', 'เบา', 'กลาง', 'หนัก']
 
 function timeLeft(deadline) {
   const hours = Math.max(0, Math.round((new Date(deadline) - Date.now()) / 3600000))
-  return hours > 0 ? `ตอบภายใน ${hours} ชั่วโมง` : 'เลยกำหนดแล้ว ทีมงานจะเลือกผลที่เบาที่สุดให้'
+  return hours > 0 ? `ตอบภายใน ${hours} ชั่วโมง` : 'เลยกำหนดแล้ว ทีมงานจะตามท่านอีกไม่เกินสองวัน'
 }
 
 // กล่องแจ้งเป้าหมาย: ไม่บอกว่าใครทำหรือใช้ของอะไร เจ้าของตัวละครเลือกเองว่าผลออกมาแบบไหน
 export default function TargetNoticeCard({ notices = [], onAnswer, onRoll, onDone, onFate }) {
   const [picked, setPicked] = useState({})
+  const [defense, setDefense] = useState({})
   const [rolled, setRolled] = useState({})
   const [busy, setBusy] = useState(null)
   if (!notices.length) return null
 
   async function roll(notice) {
     setBusy(notice.id)
-    const data = await onRoll(notice.id)
+    const data = await onRoll(notice.id, notice.defense_items ? defense[notice.id] || '' : undefined)
     setBusy(null)
+    if (!data) setDefense((current) => ({ ...current, [notice.id]: undefined }))
     if (data) setRolled((current) => ({ ...current, [notice.id]: data }))
   }
 
@@ -42,6 +44,8 @@ export default function TargetNoticeCard({ notices = [], onAnswer, onRoll, onDon
       <div className="pv-panel">
         {notices.map((notice) => {
           const done = rolled[notice.id] || (notice.fate_pending ? { roll: notice.roll, reason: notice.reason, result: notice.result, fate_required: true } : null)
+          const helpers = notice.defense_items || []
+          const mustChoose = helpers.length > 0 && defense[notice.id] === undefined
           return (
           <article className="tn" key={notice.id}>
             <div className="tn-t">
@@ -68,7 +72,26 @@ export default function TargetNoticeCard({ notices = [], onAnswer, onRoll, onDon
                       <li key={option}><b>{['2', '3', '4–6'][index] || ''}</b>{option}</li>
                     ))}
                   </ul>
-                  <p className="tn-help">ระบบดูให้เองว่าท่านมีอะไรช่วย: ผู้ติดตามที่ตรงงานลดแต้ม −1 · ของแก้ทางในคลังกันได้ทั้งหมด หรือลดผลลง 1 ระดับ · อาการจะออกมาแบบไหน ท่านเลือกเองในโรล</p>
+                  {helpers.length > 0 && (
+                    <>
+                      <p className="tn-q">ในคลังของท่านมีของที่ช่วยได้ จะใช้หรือไม่ใช้ก็ได้</p>
+                      <div className="tn-opts" role="radiogroup" aria-label="เลือกของที่จะใช้">
+                        {[...helpers, null].map((item) => {
+                          const value = item?.name || ''
+                          const on = defense[notice.id] === value
+                          return (
+                            <button type="button" key={value || 'none'} role="radio" aria-checked={on} className={on ? 'is-on' : ''}
+                              disabled={busy === notice.id}
+                              onClick={() => setDefense((current) => ({ ...current, [notice.id]: value }))}>
+                              {item ? `ใช้${item.name}` : 'ไม่ใช้ของ'}
+                              <small>{item ? `${item.blocks ? 'กันได้ทั้งหมด ไม่ต้องทอย' : 'ทอยแล้วลดผลลง 1 ระดับ'} ใช้ไป 1 ชิ้น จากที่มี ${item.quantity}` : 'เก็บของไว้ แล้วทอยตามปกติ'}</small>
+                            </button>
+                          )
+                        })}
+                      </div>
+                    </>
+                  )}
+                  <p className="tn-help">ผู้ติดตามที่ตรงงานช่วยลดแต้มให้เอง 1 แต้ม ส่วนอาการจะออกมาแบบไหน ท่านเลือกเองในโรล</p>
                 </>
               )
             ) : notice.options?.length > 0 && (
@@ -98,7 +121,7 @@ export default function TargetNoticeCard({ notices = [], onAnswer, onRoll, onDon
                   )
                   : done
                   ? <button type="button" className="pv-btn main" onClick={() => onDone(notice.id)}>รับทราบ</button>
-                  : <button type="button" className="pv-btn main" disabled={busy === notice.id} onClick={() => roll(notice)}>{busy === notice.id ? 'กำลังทอย…' : 'ทอยตอบสนอง'}</button>
+                  : <button type="button" className="pv-btn main" disabled={busy === notice.id || mustChoose} onClick={() => roll(notice)}>{busy === notice.id ? 'กำลังส่ง…' : mustChoose ? 'เลือกก่อนว่าจะใช้ของไหม' : helpers.some((item) => item.blocks && item.name === defense[notice.id]) ? 'ใช้ของชิ้นนี้' : 'ทอยตอบสนอง'}</button>
               ) : <button type="button" className="pv-btn main" disabled={busy === notice.id || (notice.options?.length > 0 && !picked[notice.id])}
                 onClick={() => answer(notice)}>{busy === notice.id ? 'กำลังส่ง…' : notice.options?.length ? 'ยืนยัน' : 'รับทราบ'}</button>}
             </div>

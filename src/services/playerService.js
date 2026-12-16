@@ -345,8 +345,11 @@ export function getGuardToday(characterId) {
   return supabase.rpc('get_player_guard_today', { p_character_id: characterId })
 }
 
-export function rollTargetDefense(characterId, requestId) {
-  return supabase.rpc('roll_player_target_defense', { p_character_id: characterId, p_request_id: requestId })
+// useItem: ชื่อของที่เลือกใช้ · '' = ไม่ใช้ · undefined = ฐานข้อมูลยังไม่มีให้เลือก
+export function rollTargetDefense(characterId, requestId, useItem) {
+  const params = { p_character_id: characterId, p_request_id: requestId }
+  if (useItem !== undefined) params.p_use_item = useItem
+  return supabase.rpc('roll_player_target_defense', params)
 }
 
 export function rollItemUse(characterId, requestId) {

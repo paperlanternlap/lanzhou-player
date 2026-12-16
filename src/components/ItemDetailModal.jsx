@@ -21,8 +21,8 @@ function counterLines(meta) {
     if (meta.needle_detects) lines.push(['กันได้ทั้งหมด', 'เป้าหมายใช้เข็มเงินตรวจอาหารในวันนั้น'])
     else lines.push(['เข็มเงินตรวจไม่ได้', 'ของชิ้นนี้ทำให้เข็มเงินไม่ดำ'])
   }
-  if (meta.counter_items?.length) lines.push(['กันได้ทั้งหมด', `เป้าหมายมี${meta.counter_items.join(' หรือ ')}ในคลัง (ใช้ไป 1 ชิ้น)`])
-  if (meta.counter_reduce_items?.length) lines.push(['ลดผล 1 ระดับ', `เป้าหมายมี${meta.counter_reduce_items.join(' หรือ ')}ในคลัง (ใช้ไป 1 ชิ้น)`])
+  if (meta.counter_items?.length) lines.push(['กันได้ทั้งหมด', `เป้าหมายมี${meta.counter_items.join(' หรือ ')}ในคลัง และเลือกใช้ 1 ชิ้น`])
+  if (meta.counter_reduce_items?.length) lines.push(['ลดผล 1 ระดับ', `เป้าหมายมี${meta.counter_reduce_items.join(' หรือ ')}ในคลัง และเลือกใช้ 1 ชิ้น`])
   if (meta.counter_follower_types?.length) {
     lines.push(['ทอยตอบสนอง −1', `เป้าหมายมีผู้ติดตามเป็น${meta.counter_follower_types.map((type) => followerLabels[type] || type).join(' หรือ ')}`])
   }
@@ -197,7 +197,7 @@ export default function ItemDetailModal({
                       <>
                         <li><b>ทอยสำเร็จ</b> ใช้ของสำเร็จ</li>
                         <li><b>ทอยพลาด</b> เกิดข่าวลือย้อนกลับมาถึงตัวท่าน</li>
-                        <li><b>ถ้าเป้าหมายมีของแก้ทางหรือคนคอยกัน</b> ระบบเช็กให้เองตอนเป้าหมายทอย (ดู "สิ่งที่อาจขวางท่าน")</li>
+                        <li><b>ถ้าเป้าหมายมีของแก้ทางหรือคนคอยกัน</b> คนคอยกันช่วยให้เอง ส่วนของแก้ทาง เป้าหมายเลือกเองว่าจะใช้ไหม (ดู "สิ่งที่อาจขวางท่าน")</li>
                         <li><b>ถ้าเป้าหมายไม่ได้ป้องกัน</b> เป้าหมายจะทอย d6 ยิ่งได้แต้มสูง ยิ่งได้รับมาก
                           <ul className="pv-rules__counters">
                             <li><i>ได้ 1</i>ตรวจพบหรือไม่ได้รับสาร ไม่มีผลทางร่างกาย</li>

@@ -567,6 +567,7 @@ button.palace-promo.is-ready:hover { background: linear-gradient(180deg, #eaf6f0
 .tn-opts { display: grid; gap: 6px; }
 .tn-opts button { text-align: left; padding: 8px 12px; border: 1px solid #dde6e2; border-radius: 10px; background: #fff; font: inherit; font-size: 13px; cursor: pointer; }
 .tn-opts button.is-on { border-color: #3f9b7f; background: #eef7f3; color: #2d7a63; font-weight: 600; }
+.tn-opts button small { display: block; margin-top: 2px; font-size: 12px; font-weight: 400; color: #5f6f69; }
 .tn-f { display: flex; justify-content: flex-end; margin-top: 8px; }
 
 /* ---- หน้าต่างลักลอบซื้อ (ทอยตอนซื้อ) ---- */
