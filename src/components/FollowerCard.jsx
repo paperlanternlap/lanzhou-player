@@ -2,7 +2,7 @@ import Pager from './Pager'
 import Motif from './Motif'
 import FollowerIcon from './FollowerIcon'
 import { followerKind } from '../utils/followerKind'
-import { usePaged } from '../utils/usePaged'
+import { useFitPages } from '../utils/useFitPages'
 import { useWide } from '../utils/useWide'
 import { followerTypeLabels } from './shop/shopConfig'
 
@@ -53,12 +53,17 @@ export default function FollowerCard({ followers = [], onExplore }) {
   const own = followers.filter((follower) => follower.source !== 'retinue')
   const ordered = [...retinue.map((f) => ({ f, g: 'ผู้ติดตามประจำตำแหน่ง วังจัดให้' })), ...own.map((f) => ({ f, g: 'รับเข้าตำหนักเอง' }))]
   const wide = useWide()
-  const paged = usePaged(ordered, wide ? 5 : PAGE_SIZE)
+  const [paged, measureRef] = useFitPages(ordered, wide, PAGE_SIZE)
 
   return (
     <section className="pv-section">
-      <div className="pv-head"><span className="pv-mark" aria-hidden="true">人</span><h2>คนของตำหนัก</h2><small>{followers.length} คน</small>{followers.length > 0 && <button type="button" className="pv-more" onClick={onExplore}>ส่งสำรวจ ›</button>}</div>
+      <div className="pv-head"><span className="pv-mark" aria-hidden="true">人</span><h2>คนของตำหนัก</h2><small>{followers.length} คน</small>{wide && <Pager paged={paged} />}{followers.length > 0 && <button type="button" className="pv-more" onClick={onExplore}>ส่งสำรวจ ›</button>}</div>
       <div className="pv-panel">
+        {wide && ordered.length > 0 && (
+          <div className="fit-measure" aria-hidden="true" inert>
+            <div ref={measureRef}>{ordered.map(({ f, g }) => <div key={f.id}><FollowerRow follower={f} source={g} /></div>)}</div>
+          </div>
+        )}
         {ordered.length ? (
           <div className={paged.multi ? 'pv-page-body fl-page' : undefined}>
             {paged.items.map(({ f, g }) => (
@@ -70,7 +75,7 @@ export default function FollowerCard({ followers = [], onExplore }) {
         ) : (
           <div className="pv-empty"><Motif name="bamboo" size={44} /><b>ยังไม่มีผู้ติดตาม</b><span>รับผู้ติดตามได้ที่โรงเบิกหลวง</span></div>
         )}
-        <Pager paged={paged} />
+        {!wide && <Pager paged={paged} />}
       </div>
     </section>
   )

@@ -2,6 +2,9 @@ import Pager from './Pager'
 import Motif from './Motif'
 import { useFitPages } from '../utils/useFitPages'
 import { useWide } from '../utils/useWide'
+
+const PAGE_SIZE = 4
+
 const roleStatus = {
   pending: ['รอทีมงาน', 'wait'],
   revision: ['ส่งกลับแก้ไข', 'back'],
@@ -40,8 +43,9 @@ function formatDate(value) {
 
 function RequestRow({ entry }) {
   return (
-    <article className={`rq${entry.note ? ' has-reply' : ''}`}>
+    <article className={`rq${entry.note || entry.roll ? ' has-reply' : ''}`}>
       <div className="rq-t"><b>{entry.title}</b><span className={`rq-pill ${entry.status[1]}`}>{entry.status[0]}</span></div>
+      {entry.roll && <p className="rq-roll">{entry.roll}</p>}
       {entry.note && <p className="rq-r">ทีมงาน: {entry.note}</p>}
       <div className="rq-f">
         <time>{formatDate(entry.date)}</time>
@@ -78,9 +82,8 @@ export default function RequestsCard({
       status: item.use_roll_result
         ? useRollStatus[item.use_roll_result]
         : item.use_roll_percent ? ['รอท่านทอย', 'back'] : useStatus[item.status] || [item.status, 'wait'],
-      note: item.use_roll != null
-        ? `ทอยได้ ${item.use_roll} (ต้องมากกว่า ${100 - item.use_roll_percent})${item.staff_note ? ` · ทีมงาน: ${item.staff_note}` : ''}`
-        : item.status === 'submitted' ? null : item.staff_note,
+      roll: item.use_roll != null ? `ทอยได้ ${item.use_roll} (ต้องมากกว่า ${100 - item.use_roll_percent})` : null,
+      note: item.status === 'submitted' ? null : item.staff_note,
       date: item.updated_at || item.submitted_at,
       action: item.status === 'revision'
         ? { label: 'แก้ไขแล้วส่งใหม่', tone: 'red', run: () => onEditUse?.(item) }
@@ -98,16 +101,16 @@ export default function RequestsCard({
     })),
   ].sort((a, b) => new Date(b.date || 0) - new Date(a.date || 0))
   const wide = useWide()
-  const [paged, measureRef] = useFitPages(entries, wide, 4)
+  const [paged, measureRef] = useFitPages(entries, wide, PAGE_SIZE)
 
   const replies = entries.filter((entry) => entry.note).length
 
   return (
     <section className="pv-section">
-      <div className="pv-head"><span className="pv-mark" aria-hidden="true">書</span><h2>คำร้องของท่าน</h2>{replies > 0 && <small>ตอบกลับ {replies} เรื่อง</small>}{wide && paged.multi && <Pager paged={paged} />}</div>
+      <div className="pv-head"><span className="pv-mark" aria-hidden="true">書</span><h2>คำร้องของท่าน</h2>{replies > 0 && <small>ตอบกลับ {replies} เรื่อง</small>}{wide && <Pager paged={paged} />}</div>
       <div className="pv-panel">
         {wide && entries.length > 0 && (
-          <div className="rq-measure" aria-hidden="true" inert>
+          <div className="fit-measure" aria-hidden="true" inert>
             <div ref={measureRef}>{entries.map((entry) => <RequestRow entry={entry} key={entry.key} />)}</div>
           </div>
         )}
@@ -116,7 +119,7 @@ export default function RequestsCard({
           <div className="pv-empty"><Motif name="bamboo" size={44} /><b>ยังไม่มีคำร้อง</b><span>ผลงาน คำขอใช้สิ่งของ และการสั่งจัดหา จะแสดงที่นี่</span></div>
         )}
         </div>
-        {!wide && paged.multi && <Pager paged={paged} />}
+        {!wide && <Pager paged={paged} />}
       </div>
     </section>
   )
